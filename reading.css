@@ -1,0 +1,77 @@
+#popup.expanded{
+ inset:0;width:100%;padding:0 4vw 50px;background:radial-gradient(ellipse at 18% 30%,#fff3e8,#fffdf9 65%);
+ border-radius:0;box-shadow:none;animation:none;scroll-padding:86px 0 30px;
+}
+.expanded .branchHead{display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:2;padding:14px 52px 14px 0;background:#fffaf3f5;border-bottom:1px solid #eadccd;color:#775749;backdrop-filter:blur(14px)}
+#popup.expanded .close{top:14px;z-index:3;margin-top:14px}
+.branchHead span{flex:1}.branchHead button{color:var(--red);background:#f9e6db;white-space:nowrap}
+.mindBranch{max-width:1170px;margin:0 auto;display:grid;grid-template-columns:minmax(220px,27%) 1fr;gap:9%;align-items:start;min-height:55vh;padding-top:4vh}
+.branchRoot{position:sticky;top:105px;text-align:center}
+#popup .branchRoot h2{
+ display:flex;align-items:center;justify-content:center;margin:14px auto 32px;
+ padding:1.15em;width:clamp(198px,19vw,248px);aspect-ratio:1;background:linear-gradient(145deg,#4a82d4,#194890);color:white;
+ font-size:clamp(20px,1.85vw,27px);line-height:1.32;
+ border-radius:50%;box-shadow:0 0 0 6px white,0 0 0 7px #e4bfab,0 0 0 19px #f9decd80,0 16px 45px #1e468521;
+}
+.branchRoot .siblings{justify-content:center}
+.branchRoot .siblings button{font-size:15px;line-height:1.6}
+.branchBody{position:relative;min-width:0;padding-bottom:18px}
+.branchBody .point{position:relative;border:0;margin-bottom:12px;background:#fff;padding:12px 24px;border-radius:14px;box-shadow:0 3px 16px #75340709,0 0 0 1px #f2e5d9;overflow-wrap:anywhere}
+.branchBody .point:before{content:"";position:absolute;top:29px;left:-3vw;width:3vw;border-top:2px dotted #e29873}
+.branchBody .point:after{content:"";position:absolute;top:25px;left:-4px;border-radius:100%;width:9px;height:9px;background:#d96442}
+.branchBody .point:not(:only-of-type){border-radius:14px}
+.branchBody .point.current{background:#fff4da;box-shadow:0 0 0 1px #eac578}
+.branchBody .point>div{font-size:var(--branch-font,20px);line-height:1.85;white-space:pre-wrap;padding-bottom:8px}
+.branchBody .point button{font-size:14px}
+.branchBody .point summary{font-size:14px}
+@media(max-width:780px){
+ .mindBranch{display:block;padding-top:10px}
+ .branchRoot{position:static;margin-bottom:14px}
+ #popup .branchRoot h2{width:auto;aspect-ratio:auto;padding:14px;border-radius:14px;margin:10px 0;box-shadow:none}
+ .expanded .branchHead{font-size:13px;gap:7px}.branchHead small{display:none}
+ .branchHead button{padding:7px}.branchBody .point{padding:10px 15px}
+}
+.readBar{position:sticky;top:-24px;padding:12px 0;background:#fffefaed;backdrop-filter:blur(14px);z-index:2;gap:4px;border-bottom:1px solid var(--line)}
+.readBar button{font-size:14px;padding:8px 10px}
+#inkToggle[aria-pressed=true]{background:#ffefaf;color:#714811}
+#allNotes{color:#296853;background:#e4f2e9}
+.keyline{display:flex;align-items:center;gap:16px;font-size:13px;margin:14px 0 28px;color:#796e62;flex-wrap:wrap}
+.qKey,.gKey{padding:0 2px;box-shadow:inset 0 -.52em #ffe37d}
+.gKey{box-shadow:inset 0 -.52em #c3ddfc}
+.keyline.disabled span:not(:last-child){opacity:.35}
+.reader :is(p,h2,h3,li){scroll-margin-top:96px}
+.exam{--hue:#ffe47a}.graphInk{--hue:#bfdcff}.mint{--hue:#85e7b9}.rose{--hue:#ffb3b9}.sky{--hue:#c4b3ff}.gold{--hue:#ffd060}
+.reader .stripe{background:linear-gradient(179deg,transparent 26%,var(--hue) 33%,color-mix(in srgb,var(--hue) 78%,transparent) 84%,transparent 93%);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;cursor:text}
+.reader .stripe:hover{background-color:#ffc53b1c;box-shadow:0 1px #b5a688}
+.reader .stripe.annotated{border-bottom:2px dotted #7c4a19}
+.reader .stripe[data-notes]{box-shadow:inset 0 -2px var(--hue)}
+.penTray{display:flex;align-items:center;gap:3px;position:fixed;z-index:20;background:#fff;border-radius:14px;padding:6px 9px;box-shadow:0 8px 36px #4c2e1933,0 0 0 1px #a788732e}
+.dab{padding:6px;display:inline-grid;place-items:center;width:39px;min-height:39px}
+.dab:before{content:'';width:23px;height:23px;border-radius:50%;background:var(--hue);border:1px solid #0001}
+.dab:hover:before,.dab[aria-pressed=true]:before{outline:1px solid #725738;outline-offset:3px}
+#writeNote{border-left:1px solid var(--line);border-radius:0;font-size:14px}
+.noteDialog{width:min(540px,94vw);border:none;background:#fffefb;color:var(--ink);box-shadow:0 12px 80px #3e2a2730;max-height:82dvh;border-radius:18px;padding:0 26px 28px;overscroll-behavior:contain}
+.noteDialog::backdrop{background:#291e1644;backdrop-filter:blur(3px)}
+.noteHead{display:flex;align-items:center;justify-content:space-between;font:700 20px var(--song);position:sticky;top:0;background:#fffefb;padding:16px 0 10px;z-index:1}
+.noteHead button{font:22px system-ui}
+.noteDialog blockquote,.noteDialog p,.excerpt{font:17px/1.75 var(--song);white-space:pre-wrap;overflow-wrap:anywhere}
+.noteDialog blockquote{max-height:28vh;overflow:auto;margin-top:6px}
+.noteDialog .excerpt{display:block;width:100%;text-align:left;margin:10px 0;background:color-mix(in srgb,var(--hue) 28%,white);border-left:4px solid var(--hue)}
+.noteDialog .excerpt:hover{background:color-mix(in srgb,var(--hue) 47%,white)}
+.noteDialog .primary{background:var(--red);color:white;margin:10px 0 0 auto;display:block}
+.noteDialog section{padding:16px 0;border-top:1px solid var(--line);margin-top:12px}
+.noteDialog textarea{color:var(--ink);display:block;resize:vertical}
+.noteDialog small{display:block;margin:8px 0}
+@media(max-width:850px){
+ .readBar{top:-17px}.readBar small{display:none}.readBar button{padding:6px;font-size:13px}
+ .reader :is(p,h2,h3,li){scroll-margin-top:126px}
+ .keyline{gap:8px;font-size:12px}
+}
+.mindBranch{position:relative}
+.twig{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#d57653;stroke-width:1.45;stroke-dasharray:3 4}
+.branchBody .point:before{display:none}
+#popup .branchRoot h2.long{font-size:clamp(17px,1.48vw,21px);padding:1.45em}
+#popup.expanded .branchHead{background:#fffaf3;z-index:4}
+#popup.expanded .close{z-index:5}
+@media(max-width:780px){.twig{display:none}#popup .branchRoot h2.long{padding:12px}}
+@media(prefers-reduced-motion:no-preference){.twig{animation:inkIn .28s .24s backwards}@keyframes inkIn{from{opacity:0}}}
