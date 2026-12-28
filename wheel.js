@@ -312,6 +312,7 @@ function graph(n){
  v.onclick=e=>{if(!dragged)activate(e)}
  v.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();activate(e)}}
  function keys(e){
+  if(document.querySelector('dialog[open]'))return
   if(e.target.tagName=='INPUT')return
   if(e.metaKey||e.ctrlKey)return
   if(e.key=='Escape'){e.stopImmediatePropagation();if(!catalog.hidden)menu(false);else if(!panel.hidden)close();else reset()}

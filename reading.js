@@ -171,7 +171,11 @@ function mountReading(){
   $('#commit').onclick=()=>save({...copy,note:field.value})
   field.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')$('#commit').click()}
   if(copy.id)$('#erase').onclick=()=>{
-   if(confirm('删除这条划线及其批注？'))persist(notes().filter(x=>x.id!==copy.id))
+   if(!confirm('删除这条划线及其批注？'))return
+   const deleted=JSON.parse(localStorage.xjpRemovedNotes||'{}')
+   deleted[copy.id]=Date.now()
+   localStorage.xjpRemovedNotes=JSON.stringify(deleted)
+   persist(notes().filter(x=>x.id!==copy.id))
   }
  }
  function context(mark){
@@ -227,7 +231,8 @@ function mountReading(){
     for(const it of data.entries){
      if(!Number.isInteger(it.ch)||!chapters[it.ch]||!Number.isInteger(it.start)||!Number.isInteger(it.end)||it.start<0||it.end<=it.start||typeof it.note!=='string'||typeof it.quote!=='string'||it.end-it.start!==it.quote.length||!noteColors.includes(it.color)||typeof it.id!=='string'||!/^[a-z0-9-]+$/i.test(it.id)||!Number.isFinite(it.updated))throw Error()
      if(merged.some(n=>n.ch===it.ch&&n.start===it.start&&n.quote===it.quote&&n.note===it.note&&n.color===it.color))continue
-     if(merged.some(n=>n.id===it.id))it.id=crypto.randomUUID()
+     const removed=JSON.parse(localStorage.xjpRemovedNotes||'{}')
+     if(merged.some(n=>n.id===it.id)||removed[it.id])it.id=crypto.randomUUID()
      merged.push(it)
     }
     if(root.isConnected&&persist(merged))listNotes()

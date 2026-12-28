@@ -89,3 +89,23 @@ nav{gap:1px}nav button{font-size:13px;padding-inline:5px}
 .maskOptions{gap:4px 10px;font-size:12px}
 #coverCount{display:block}
 }
+
+#transfer{flex:none;color:var(--red);background:#faf0e9;font-size:14px}
+#transfer:hover{background:#f5ded2}
+#transferPanel{width:min(460px,95vw)}
+#transferBody .row{flex-wrap:wrap;gap:8px;margin:12px 0}
+#transferBody button{background:#f4efe7;font-size:14px}
+#transferBody button.primary{background:var(--red);margin:0}
+#transferBody canvas{display:block;max-width:100%;height:auto;margin:10px auto;image-rendering:pixelated}
+#transferBody textarea{display:block;width:100%;padding:10px;border:1px solid var(--line);font:14px system-ui;resize:vertical}
+#transferStatus{display:block;margin-top:12px;color:#8c3927}
+#transferStatus:empty{display:none}
+@media(min-width:851px){header{gap:1.6vw}#find{width:clamp(110px,15vw,236px)}}
+@media(min-width:851px) and (max-width:1060px){header{gap:8px}nav button{padding-inline:5px}#find{width:120px}}
+@media(max-width:850px){
+ #find{flex:1;min-width:0;width:0;font-size:16px}
+ #transfer{padding:4px 8px}
+ #transferPanel{padding-inline:18px}
+ #transferPanel textarea,.noteDialog textarea,#studySearch{font-size:16px}
+}
+@media(max-width:405px){nav button{padding-inline:3px;font-size:clamp(11px,3.2vw,13px)}}

@@ -79,6 +79,9 @@ function related(i,t){
 let marked=JSON.parse(localStorage.xjpReview||'{}'),onlyWeak=false
 function rate(id,value){
  marked[id]=marked[id]===value?'':value
+ const times=JSON.parse(localStorage.xjpRatingTimes||'{}')
+ times[id]=Date.now()
+ localStorage.xjpRatingTimes=JSON.stringify(times)
  localStorage.xjpReview=JSON.stringify(marked)
  if(onlyWeak){showWeak();return}
  updateRating()

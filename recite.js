@@ -167,7 +167,7 @@ function studyRoom(request=-1){
   if(!x||!turned)return
   const days=delays(x)[k]
   undo={at:current,old:{...stat(x)}}
-  state[x.id]={...stat(x),due:Date.now()+Math.round(days*DAY),days:days<1?0:days}
+  state[x.id]={...stat(x),due:Date.now()+Math.round(days*DAY),days:days<1?0:days,gradedAt:Date.now()}
   save();current++;turned=false;card()
  }
  function backToText(x,k){
@@ -183,7 +183,7 @@ function studyRoom(request=-1){
  root.onchange=e=>{
   const id=e.target.dataset.check
   if(!id)return
-  state[id]={...state[id],done:e.target.checked};save();rail()
+  state[id]={...state[id],done:e.target.checked,checkedAt:Date.now()};save();rail()
   if(view==='list'){stats();if(filter==='unchecked')rows()}
  }
  root.onclick=e=>{
@@ -206,11 +206,13 @@ function studyRoom(request=-1){
    case 'undo':
     if(!undo)return
     current=undo.at
-    state[queue[current].id]={...undo.old,done:done(queue[current])}
+    const item=queue[current]
+    state[item.id]={...undo.old,done:done(item),checkedAt:stat(item).checkedAt,gradedAt:Date.now()}
     undo=null;save();turned=true;card();break
   }
  }
  function key(e){
+  if(document.querySelector('dialog[open]'))return
   if(view!=='card'||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea,select'))return
   if(e.key==='Escape'){e.preventDefault();list()}
   if(e.code==='Space'&&!e.target.closest('button')&&!turned&&queue[current]){e.preventDefault();turned=true;card()}
