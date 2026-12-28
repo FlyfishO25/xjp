@@ -1,0 +1,134 @@
+.headerActions{display:flex;align-items:center;gap:8px;flex:none}
+#themeToggle{display:grid;place-items:center;padding:0;width:38px;color:var(--muted)}
+#themeToggle:hover{color:var(--red)}
+#themeToggle .sun,[data-theme=dark] #themeToggle .moon{display:none}
+[data-theme=dark] #themeToggle .sun{display:block}
+@media(max-width:1100px){
+ .headerActions{gap:3px}
+ #themeToggle{width:34px}
+}
+@media(min-width:851px) and (max-width:950px){
+ header{padding-inline:10px;gap:5px}
+ nav button{font-size:13px;padding-inline:4px}
+ #find{width:105px}
+}
+@media(max-width:380px){
+ header{padding-inline:8px;gap:0 4px}
+ .logo{font-size:17px;gap:4px}
+ .logo svg{width:21px}
+ #find{padding-inline:6px}
+}
+
+:root[data-theme=dark]{
+ color-scheme:dark;
+ --ink:#ede7dc;
+ --muted:#bbb3a8;
+ --red:#ff9a7f;
+ --paper:#17191e;
+ --line:#383a40;
+ --surface:#1d1f24;
+ --raised:#25282f;
+ --field:#2a2d34;
+ --accentBg:#432d2a;
+ --primary:#ac402e;
+ --blue:#9ac5ff;
+ --green:#9edbbc;
+ --greenBg:#203f36;
+ --amber:#ffda87;
+ --amberBg:#493b22;
+ --shadow:0 6px 30px #0004,0 1px 4px #0003;
+ background:var(--paper);
+}
+[data-theme=dark] ::selection{background:#895343;color:#fff}
+[data-theme=dark] :focus-visible{outline-color:var(--red)}
+[data-theme=dark] header,[data-theme=dark] .chapterbar{background:var(--surface)}
+[data-theme=dark] .logo span{border-color:var(--line);color:var(--muted)}
+[data-theme=dark] .logo path:first-child{fill:var(--red)}
+[data-theme=dark] article{background:var(--surface)}
+[data-theme=dark] aside{background:var(--paper)}
+[data-theme=dark] :is(small,.muted,.help,.keyline,.sMeta,.card .draft,#studyProgress,.studying aside em,#scale){color:var(--muted)}
+[data-theme=dark] :is(input,textarea,.sControls select,.sControls input){background:var(--field);color:var(--ink)}
+[data-theme=dark] input::placeholder,[data-theme=dark] textarea::placeholder{color:#aaa69f}
+[data-theme=dark] :is(button:hover,.sel,button[aria-pressed=true],.catalog,.related button,.branchHead button,.foldPoints),
+[data-theme=dark] :is(#transfer,#trimQuote:enabled,#topics [data-action=single]){
+ color:var(--red);background:var(--accentBg)
+}
+[data-theme=dark] nav button.sel{background:none}
+[data-theme=dark] #themeToggle[aria-pressed=true]{color:var(--amber);background:transparent}
+[data-theme=dark] #themeToggle:hover{background:var(--field)}
+[data-theme=dark] :is(.redBtn,.noteDialog .primary,#transferBody button.primary,#maskSwitch[aria-pressed=true],.openGuide){
+ background:var(--primary);color:white
+}
+[data-theme=dark] :is(.redBtn,.openGuide,.primary):hover{background:#bd4733}
+[data-theme=dark] :is(.backMap,.flip,.tools,.mobileList,.noteDialog,.noteHead,.penTray),
+[data-theme=dark] :is(#popup,#catalog){background:var(--raised);box-shadow:var(--shadow)}
+[data-theme=dark] .noteHead{box-shadow:none}
+[data-theme=dark] :is(.branch,.maskOptions button,.box,blockquote,.answer,.question button,.syncModes),
+[data-theme=dark] :is(#popup .close,#transferBody button){background:var(--field)}
+[data-theme=dark] .noteDialog::backdrop,[data-theme=dark] .shade{background:#08090b99}
+[data-theme=dark] .syncModes button[aria-pressed=true]{background:var(--accentBg);color:var(--red)}
+[data-theme=dark] #transferStatus{color:var(--red)}
+[data-theme=dark] :is(.source button,.point button){color:var(--blue)}
+[data-theme=dark] :is(.question .good,button[data-rate=yes][aria-pressed=true],#allNotes,.grades button:nth-child(3)){color:var(--green);background:var(--greenBg)}
+[data-theme=dark] :is(.question .bad,button[data-rate=again][aria-pressed=true],.grades button:first-child){background:var(--accentBg);color:var(--red)}
+[data-theme=dark] :is(#inkToggle[aria-pressed=true],.reveal .cloze,.grades button:nth-child(2)){color:var(--amber);background:var(--amberBg)}
+[data-theme=dark] .grades button:nth-child(4){color:var(--blue);background:#253c54}
+[data-theme=dark] .grades small{color:inherit}
+[data-theme=dark] .studying li::marker,[data-theme=dark] .foldPoints+ol strong,[data-theme=dark] .toText{color:var(--red)}
+[data-theme=dark] #topics section:has(input:checked) summary{color:var(--green)}
+[data-theme=dark] .studying input[type=checkbox],[data-theme=dark] .maskOptions input{accent-color:var(--red)}
+[data-theme=dark] .readBar,[data-theme=dark] .grades{background:#1d1f24f2}
+[data-theme=dark] #maskSwitch{border-color:#814c41}
+
+/* Keep the pen swatches bright while giving the text a dark translucent stroke. */
+[data-theme=dark] mark{background:#705321}
+[data-theme=dark] mark.ink{background:linear-gradient(178deg,transparent 27%,#6c5323 34% 85%,transparent 92%)}
+[data-theme=dark] .answer mark.blank{background:#88662e}
+[data-theme=dark] .answer mark.blank:hover{background:#a77d35}
+[data-theme=dark] .qKey{box-shadow:inset 0 -.52em #635024}
+[data-theme=dark] .gKey{box-shadow:inset 0 -.52em #304c6e}
+[data-theme=dark] .reader .exam{--hue:#695521}
+[data-theme=dark] .reader .graphInk{--hue:#2f5073}
+[data-theme=dark] .reader .mint{--hue:#245c49}
+[data-theme=dark] .reader .rose{--hue:#76394b}
+[data-theme=dark] .reader .sky{--hue:#52427b}
+[data-theme=dark] .reader .gold{--hue:#804918}
+[data-theme=dark] .reader .stripe.annotated{border-color:#e7c99c}
+[data-theme=dark] .reader .stripe[data-notes]{box-shadow:inset 0 -2px color-mix(in srgb,var(--hue),white 38%)}
+[data-theme=dark] .reader.recitingText .stripe.covered{box-shadow:none}
+[data-theme=dark] .reader.recitingText .stripe.covered:hover{background:color-mix(in srgb,var(--hue),white 15%)}
+[data-theme=dark] .noteDialog .excerpt{background:color-mix(in srgb,var(--hue) 14%,var(--surface))}
+[data-theme=dark] .noteDialog .excerpt:hover{background:color-mix(in srgb,var(--hue) 23%,var(--surface));color:var(--ink)}
+[data-theme=dark] .dab:is(:hover,[aria-pressed=true])::before{outline-color:var(--ink)}
+[data-theme=dark] .located{animation-name:darkLocate}
+@keyframes darkLocate{0%,30%{background:#695123}}
+
+/* Knowledge graph and expanded branches. */
+[data-theme=dark] .stage{background:radial-gradient(ellipse at 50% 38%,#2a2425,#1a1c22 62%,#14161b)}
+[data-theme=dark] .stage::before,[data-theme=dark] .stage::after{opacity:.45}
+[data-theme=dark] .sector path:first-child{fill:#402d2c}
+[data-theme=dark] .sector:nth-of-type(even) path:first-child{fill:#35282a}
+[data-theme=dark] .sector path:nth-child(2){fill:#5a3831}
+[data-theme=dark] .sector:nth-of-type(even) path:nth-child(2){fill:#50332f}
+[data-theme=dark] .sector text{fill:#ffd0b9}
+[data-theme=dark] .orbit{stroke:#8e5b4d}
+[data-theme=dark] .stem{stroke:#b26b55}
+[data-theme=dark] .stem.on{stroke:#ff9f76}
+[data-theme=dark] .hub circle:first-child{stroke:#b46a52}
+[data-theme=dark] .node circle:first-child{fill:#9cb8df}
+[data-theme=dark] .node.on circle:first-child{fill:#ffbd99}
+[data-theme=dark] .leaf text{fill:var(--ink)}
+[data-theme=dark] .leaf tspan,[data-theme=dark] .leaf.on text{fill:var(--red)}
+[data-theme=dark] .leaf:hover rect{fill:#643b3088}
+[data-theme=dark] .mask{stroke:#50525a}
+[data-theme=dark] .reciting .on .mask{stroke:#aa7159}
+[data-theme=dark] #recall i{background:#555861}
+[data-theme=dark] #recall[aria-pressed=true] i{background:var(--primary)}
+[data-theme=dark] .tip{background:#37383ef7}
+[data-theme=dark] #popup.expanded{background:radial-gradient(ellipse at 18% 30%,#2e2627,var(--paper) 68%)}
+[data-theme=dark] #popup.expanded .branchHead{background:#1c1d22f7;color:var(--ink);border-color:var(--line)}
+[data-theme=dark] #popup .branchRoot h2{box-shadow:0 0 0 6px var(--surface),0 0 0 7px #925c48,0 0 0 18px #a3634626}
+[data-theme=dark] .branchBody .point{background:var(--raised);box-shadow:0 0 0 1px var(--line)}
+[data-theme=dark] .point.current{background:var(--amberBg);box-shadow:0 0 0 1px #957839}
+[data-theme=dark] .point summary{color:#e8b595}
+@media(max-width:780px){[data-theme=dark] #popup .branchRoot h2{box-shadow:none}}

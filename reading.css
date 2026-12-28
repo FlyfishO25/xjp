@@ -75,3 +75,15 @@
 #popup.expanded .close{z-index:5}
 @media(max-width:780px){.twig{display:none}#popup .branchRoot h2.long{padding:12px}}
 @media(prefers-reduced-motion:no-preference){.twig{animation:inkIn .28s .24s backwards}@keyframes inkIn{from{opacity:0}}}
+
+#cutNote,#trimQuote{color:var(--red);font-size:14px;padding:6px 9px}
+#editQuote{user-select:text;-webkit-user-select:text}
+.cutRow{margin:-8px 0 12px;gap:4px}
+.cutRow small{margin-right:auto}
+#trimQuote:enabled{background:#faeae4}
+.penTray{max-width:calc(100vw - 16px);white-space:nowrap}
+@media(max-width:390px){
+ .penTray{padding:5px;gap:1px}
+ .penTray .dab{width:34px;padding:4px}
+ .penTray #writeNote,.penTray #cutNote{padding-inline:6px;font-size:13px}
+}

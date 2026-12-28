@@ -12,9 +12,9 @@ function mountReading(){
  const nodes=ch<18?atlas[ch].groups.flatMap(g=>g.nodes):[]
  const paras=root.querySelectorAll('p')
  const advantageList=ch===5?paras[26].nextElementSibling.children:null
- const offset=(node,n)=>{
+ const offset=(node,n,container=root)=>{
   const range=document.createRange()
-  range.setStart(root,0);range.setEnd(node,n)
+  range.setStart(container,0);range.setEnd(node,n)
   return range.toString().length
  }
  for(const [p,quote,q,idx,topic] of passages[ch]||[]){
@@ -33,7 +33,7 @@ function mountReading(){
  document.body.append(tray,dialog)
  let lastColor=localStorage.xjpColor||'mint'
  const tint=(color,active=false)=>`<button aria-label="${['薄荷绿','珊瑚粉','雾蓝','金黄'][noteColors.indexOf(color)]}划线" aria-pressed="${active}" data-tint="${color}" class="dab ${color}"></button>`
- tray.innerHTML=noteColors.map(x=>tint(x)).join('')+'<button id="writeNote">写批注</button>'
+ tray.innerHTML=noteColors.map(x=>tint(x)).join('')+'<button id="writeNote">写批注</button><button id="cutNote" hidden>移除选段</button>'
  const signal=new AbortController()
  let reciting=false
  const options=JSON.parse(localStorage.xjpMask||'{"exam":true,"graph":true,"mine":true}')
@@ -137,10 +137,67 @@ function mountReading(){
   }
   resetMask()
  }
- function persist(list){
-  try{localStorage.setItem(notebookKey,JSON.stringify(list))}
+ function persist(list,extraKey,extraValue){
+  try{
+   const previous=localStorage.getItem(notebookKey)
+   localStorage.setItem(notebookKey,JSON.stringify(list))
+   if(extraKey){
+    try{localStorage.setItem(extraKey,JSON.stringify(extraValue))}
+    catch(error){
+     localStorage.setItem(notebookKey,previous)
+     throw error
+    }
+   }
+  }
   catch{alert('本地存储不可用或空间不足，笔记未保存。请先导出备份。');return false}
   closeTray();dialog.close();getSelection().removeAllRanges();paint();return true
+ }
+ function overlapping(range){
+  return notes().filter(n=>n.ch===ch&&n.start<range.end&&range.start<n.end&&
+   plain.slice(n.start,n.end)===n.quote)
+ }
+ function removeRange(note,range){
+  const list=notes()
+  const index=list.findIndex(n=>n.id===note.id)
+  if(index<0||list[index].updated!==note.updated){
+   alert('这条笔记已在其他页面修改，请重新选取。')
+   dialog.close();paint();return
+  }
+  const updated=Math.max(Date.now(),note.updated+1)
+  const parts=[]
+  for(const [start,end] of [[note.start,range.start],[range.end,note.end]]){
+   if(start>=end)continue
+   const quote=note.quote.slice(start-note.start,end-note.start)
+   if(!quote.trim())continue
+   const id=parts.length?crypto.randomUUID():note.id
+   parts.push({...note,start,end,quote,id,updated})
+  }
+  list.splice(index,1,...parts)
+  if(!parts.length){
+   if(!confirm('删除这条划线及其批注？'))return
+   const deleted=JSON.parse(localStorage.xjpRemovedNotes||'{}')
+   deleted[note.id]=updated
+   return persist(list,'xjpRemovedNotes',deleted)
+  }
+  // The first surviving fragment updates the old ID on other devices.
+  // The second starts with the same review history, then changes independently.
+  if(parts.length===2){
+   const cards=JSON.parse(localStorage.getItem(recallStateKey)||'{}')
+   if(cards['m'+note.id]){
+    cards['m'+parts[1].id]=cards['m'+note.id]
+    return persist(list,recallStateKey,cards)
+   }
+  }
+  persist(list)
+ }
+ function cutSelection(range){
+  const hits=overlapping(range)
+  if(hits.length===1)return removeRange(hits[0],range)
+  if(!hits.length){closeTray();paint();return}
+  show(hits.map((n,i)=>`<button class="excerpt ${n.color}" data-cut="${i}">${escapeNote(n.quote)}${n.note?'<small>'+escapeNote(n.note)+'</small>':''}</button>`).join(''),'选择要移除选段的笔记')
+  dialog.querySelectorAll('[data-cut]').forEach(button=>{
+   button.onclick=()=>removeRange(hits[+button.dataset.cut],range)
+  })
  }
  function save(entry){
   const list=notes().filter(n=>n.id!==entry.id)
@@ -159,7 +216,9 @@ function mountReading(){
  }
  function edit(item){
   const copy={...item}
-  show(`<blockquote>${escapeNote(copy.quote)}</blockquote><div class="palette">${noteColors.map(x=>tint(x,x===copy.color)).join('')}</div>
+  show(`<blockquote id="editQuote">${escapeNote(copy.quote)}</blockquote>
+  ${copy.id?'<div class="row cutRow"><small>在摘录中选取要移除的文字</small><button id="trimQuote" disabled>移除选段</button></div>':''}
+  <div class="palette">${noteColors.map(x=>tint(x,x===copy.color)).join('')}</div>
   <textarea rows="5" placeholder="写下你的理解、易错点或记忆方法…" aria-label="批注"></textarea>
   <div class="row">${copy.id?'<button id="erase">删除划线和批注</button>':''}<button id="commit" class="primary">保存</button></div>`,copy.id?'编辑笔记':'写批注')
   const field=dialog.querySelector('textarea')
@@ -170,12 +229,14 @@ function mountReading(){
   })
   $('#commit').onclick=()=>save({...copy,note:field.value})
   field.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')$('#commit').click()}
-  if(copy.id)$('#erase').onclick=()=>{
-   if(!confirm('删除这条划线及其批注？'))return
-   const deleted=JSON.parse(localStorage.xjpRemovedNotes||'{}')
-   deleted[copy.id]=Date.now()
-   localStorage.xjpRemovedNotes=JSON.stringify(deleted)
-   persist(notes().filter(x=>x.id!==copy.id))
+  if(copy.id){
+   $('#erase').onclick=()=>removeRange(copy,copy)
+   const trim=$('#trimQuote')
+   trim.onpointerdown=e=>e.preventDefault()
+   trim.onclick=()=>{
+    const range=selectedRange($('#editQuote'),copy.start)
+    if(range)removeRange({...copy,note:field.value},range)
+   }
   }
  }
  function context(mark){
@@ -239,26 +300,44 @@ function mountReading(){
    }catch{alert('无法读取，请选用本页导出的笔记 JSON 文件。')}
   }
  }
+ function selectedRange(container,base=0){
+  const s=getSelection()
+  if(!s.rangeCount||s.isCollapsed)return
+  const range=s.getRangeAt(0)
+  if(!container.contains(range.commonAncestorContainer))return
+  const start=base+offset(range.startContainer,range.startOffset,container)
+  const end=base+offset(range.endContainer,range.endOffset,container)
+  return {start,end}
+ }
  function selection(){
   closeTray()
-  const s=getSelection()
-  if(reciting||!s.rangeCount||s.isCollapsed||dialog.open)return
-  const r=s.getRangeAt(0)
-  if(!root.contains(r.startContainer)||!root.contains(r.endContainer))return
-  let start=offset(r.startContainer,r.startOffset),end=offset(r.endContainer,r.endOffset)
+  if(dialog.open||reciting)return
+  const range=selectedRange(root)
+  if(!range)return
+  const {start,end}=range
   const quote=plain.slice(start,end)
   if(!quote.trim())return
   current={ch,start,end,quote,color:lastColor,note:''}
-  const rect=r.getBoundingClientRect()
+  const rect=getSelection().getRangeAt(0).getBoundingClientRect()
+  const top=bar.getBoundingClientRect().bottom
+  if(rect.bottom<top||rect.top>innerHeight)return
+  $('#cutNote').hidden=!overlapping(range).length
   tray.hidden=false
   tray.style.left=Math.max(8,Math.min(innerWidth-tray.offsetWidth-8,rect.left+(rect.width-tray.offsetWidth)/2))+'px'
-  tray.style.top=Math.max(6,Math.min(innerHeight-tray.offsetHeight-6,rect.top>tray.offsetHeight+8?rect.top-tray.offsetHeight-8:rect.bottom+8))+'px'
+  const gap=matchMedia('(pointer:coarse)').matches?30:8
+  const y=rect.top>top+tray.offsetHeight+gap?rect.top-tray.offsetHeight-gap:rect.bottom+gap
+  tray.style.top=Math.max(top,Math.min(innerHeight-tray.offsetHeight-6,y))+'px'
+ }
+ function repositionTray(){
+  closeTray()
+  if(!getSelection().isCollapsed)timer=setTimeout(selection,100)
  }
  listen(document,'selectionchange',()=>{
+  if(dialog.open&&$('#trimQuote'))$('#trimQuote').disabled=!selectedRange($('#editQuote'))
   clearTimeout(timer);timer=setTimeout(selection,90)
  })
- listen(article,'scroll',closeTray)
- listen(window,'resize',closeTray)
+ listen(article,'scroll',repositionTray)
+ listen(window,'resize',repositionTray)
  listen(document,'keydown',e=>{
   if(e.key==='Escape'&&!tray.hidden){e.preventDefault();closeTray();getSelection().removeAllRanges()}
  },true)
@@ -274,6 +353,7 @@ function mountReading(){
   if(!current)return
   if(e.target.dataset.tint)save({...current,color:e.target.dataset.tint})
   if(e.target.id==='writeNote')edit(current)
+  if(e.target.id==='cutNote')cutSelection(current)
  }
  $('#inkToggle').onclick=()=>{shown=!shown;localStorage.autoInk=shown?'on':'off';paint()}
  $('#allNotes').onclick=listNotes
