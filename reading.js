@@ -137,67 +137,88 @@ function mountReading(){
   }
   resetMask()
  }
- function persist(list,extraKey,extraValue){
+ const undoCut=document.createElement('button')
+ undoCut.className='undoCut'
+ undoCut.hidden=true
+ document.body.append(undoCut)
+ function persist(list,extra={}){
+  const written=[]
   try{
-   const previous=localStorage.getItem(notebookKey)
-   localStorage.setItem(notebookKey,JSON.stringify(list))
-   if(extraKey){
-    try{localStorage.setItem(extraKey,JSON.stringify(extraValue))}
-    catch(error){
-     localStorage.setItem(notebookKey,previous)
-     throw error
-    }
+   for(const [key,value] of Object.entries({...extra,[notebookKey]:list})){
+    const previous=localStorage.getItem(key)
+    localStorage.setItem(key,JSON.stringify(value))
+    written.push([key,previous])
    }
+  }catch{
+   for(const [key,previous] of written.reverse()){
+    if(previous===null)localStorage.removeItem(key)
+    else localStorage.setItem(key,previous)
+   }
+   alert('本地存储不可用或空间不足，笔记未保存。请先导出备份。');return false
   }
-  catch{alert('本地存储不可用或空间不足，笔记未保存。请先导出备份。');return false}
+  undoCut.hidden=true;undoCut.onclick=null
   closeTray();dialog.close();getSelection().removeAllRanges();paint();return true
  }
- function overlapping(range){
-  return notes().filter(n=>n.ch===ch&&n.start<range.end&&range.start<n.end&&
-   plain.slice(n.start,n.end)===n.quote)
+ function overlaps(n,range){
+  return n.ch===ch&&n.start<range.end&&range.start<n.end&&plain.slice(n.start,n.end)===n.quote
  }
- function removeRange(note,range){
-  const list=notes()
-  const index=list.findIndex(n=>n.id===note.id)
-  if(index<0||list[index].updated!==note.updated){
+ // A selection erases every intersecting highlight. The editor targets one ID.
+ function removeRange(range,edited){
+  const before=notes(),extra={},changed=new Map(),created=new Map()
+  if(edited&&!before.some(n=>n.id===edited.id&&n.updated===edited.updated)){
    alert('这条笔记已在其他页面修改，请重新选取。')
    dialog.close();paint();return
   }
-  const updated=Math.max(Date.now(),note.updated+1)
-  const parts=[]
-  for(const [start,end] of [[note.start,range.start],[range.end,note.end]]){
-   if(start>=end)continue
-   const quote=note.quote.slice(start-note.start,end-note.start)
-   if(!quote.trim())continue
-   const id=parts.length?crypto.randomUUID():note.id
-   parts.push({...note,start,end,quote,id,updated})
-  }
-  list.splice(index,1,...parts)
-  if(!parts.length){
-   if(!confirm('删除这条划线及其批注？'))return
-   const deleted=JSON.parse(localStorage.xjpRemovedNotes||'{}')
-   deleted[note.id]=updated
-   return persist(list,'xjpRemovedNotes',deleted)
-  }
-  // The first surviving fragment updates the old ID on other devices.
-  // The second starts with the same review history, then changes independently.
-  if(parts.length===2){
-   const cards=JSON.parse(localStorage.getItem(recallStateKey)||'{}')
-   if(cards['m'+note.id]){
-    cards['m'+parts[1].id]=cards['m'+note.id]
-    return persist(list,recallStateKey,cards)
+  const list=before.flatMap(original=>{
+   if(edited?original.id!==edited.id:!overlaps(original,range))return [original]
+   const note=edited||original
+   const updated=Math.max(Date.now(),note.updated+1)
+   changed.set(note.id,updated)
+   const parts=[]
+   for(const [start,end] of [[note.start,range.start],[range.end,note.end]]){
+    if(start>=end)continue
+    const quote=note.quote.slice(start-note.start,end-note.start)
+    if(!quote.trim())continue
+    const id=parts.length?crypto.randomUUID():note.id
+    parts.push({...note,start,end,quote,id,updated})
    }
-  }
-  persist(list)
- }
- function cutSelection(range){
-  const hits=overlapping(range)
-  if(hits.length===1)return removeRange(hits[0],range)
-  if(!hits.length){closeTray();paint();return}
-  show(hits.map((n,i)=>`<button class="excerpt ${n.color}" data-cut="${i}">${escapeNote(n.quote)}${n.note?'<small>'+escapeNote(n.note)+'</small>':''}</button>`).join(''),'选择要移除选段的笔记')
-  dialog.querySelectorAll('[data-cut]').forEach(button=>{
-   button.onclick=()=>removeRange(hits[+button.dataset.cut],range)
+   if(!parts.length){
+    extra.xjpRemovedNotes??=JSON.parse(localStorage.xjpRemovedNotes||'{}')
+    extra.xjpRemovedNotes[note.id]=updated
+   }else if(parts.length===2){
+    // Only the second fragment needs a new identity and a copy of review history.
+    const id=parts[1].id
+    created.set(id,updated)
+    const cards=extra[recallStateKey]??=JSON.parse(localStorage.getItem(recallStateKey)||'{}')
+    if(cards['m'+note.id])cards['m'+id]=cards['m'+note.id]
+   }
+   return parts
   })
+  if(!changed.size){closeTray();paint();return}
+  if(edited&&list.length<before.length&&!confirm('删除这条划线及其批注？'))return
+  if(!persist(list,extra))return
+  undoCut.textContent='撤销移除（'+changed.size+' 条）'
+  undoCut.hidden=false
+  undoCut.onclick=()=>{
+   if(JSON.stringify(notes())!==JSON.stringify(list)){
+    undoCut.hidden=true
+    alert('笔记已在其他页面修改，无法撤销。');paint();return
+   }
+   const deleted=JSON.parse(localStorage.xjpRemovedNotes||'{}')
+   const restore={}
+   if(created.size){
+    const cards=JSON.parse(localStorage.getItem(recallStateKey)||'{}')
+    for(const [id,updated] of created){
+     deleted[id]=Math.max(Date.now(),updated+1)
+     delete cards['m'+id]
+    }
+    restore.xjpRemovedNotes=deleted
+    restore[recallStateKey]=cards
+   }
+   // Restored notes must be newer than both the cut and its sync tombstones.
+   persist(before.map(n=>changed.has(n.id)?
+    {...n,updated:Math.max(Date.now(),changed.get(n.id)+1,(deleted[n.id]||0)+1)}:n),restore)
+  }
  }
  function save(entry){
   const list=notes().filter(n=>n.id!==entry.id)
@@ -235,7 +256,7 @@ function mountReading(){
    trim.onpointerdown=e=>e.preventDefault()
    trim.onclick=()=>{
     const range=selectedRange($('#editQuote'),copy.start)
-    if(range)removeRange({...copy,note:field.value},range)
+    if(range)removeRange(range,{...copy,note:field.value})
    }
   }
  }
@@ -321,7 +342,7 @@ function mountReading(){
   const rect=getSelection().getRangeAt(0).getBoundingClientRect()
   const top=bar.getBoundingClientRect().bottom
   if(rect.bottom<top||rect.top>innerHeight)return
-  $('#cutNote').hidden=!overlapping(range).length
+  $('#cutNote').hidden=!notes().some(n=>overlaps(n,range))
   tray.hidden=false
   tray.style.left=Math.max(8,Math.min(innerWidth-tray.offsetWidth-8,rect.left+(rect.width-tray.offsetWidth)/2))+'px'
   const gap=matchMedia('(pointer:coarse)').matches?30:8
@@ -353,10 +374,10 @@ function mountReading(){
   if(!current)return
   if(e.target.dataset.tint)save({...current,color:e.target.dataset.tint})
   if(e.target.id==='writeNote')edit(current)
-  if(e.target.id==='cutNote')cutSelection(current)
+  if(e.target.id==='cutNote')removeRange(current)
  }
  $('#inkToggle').onclick=()=>{shown=!shown;localStorage.autoInk=shown?'on':'off';paint()}
  $('#allNotes').onclick=listNotes
  paint()
- leaveReading=()=>{signal.abort();clearTimeout(timer);tray.remove();dialog.close();dialog.remove();leaveReading=()=>{}}
+ leaveReading=()=>{signal.abort();clearTimeout(timer);tray.remove();undoCut.remove();dialog.close();dialog.remove();leaveReading=()=>{}}
 }
