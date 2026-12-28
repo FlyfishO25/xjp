@@ -166,6 +166,7 @@
  }
 
  function openPanel(){
+  switchMode(false)
   const data=snapshot()
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'})
   show('<small>本机记录</small><p>'+counts(data)+'</p>'+
@@ -194,9 +195,16 @@
  }
 
  async function receive(){
-  if(!location.hash.startsWith('#sync='))return
-  const payload=location.hash.slice(6)
+  const hash=location.hash
+  if(!hash.startsWith('#sync=')&&!hash.startsWith('#pair='))return
+  const payload=hash.slice(6)
   history.replaceState(null,'',location.pathname+location.search)
+  if(hash.startsWith('#pair=')){
+   switchMode(true)
+   direct.invite(payload)
+   return
+  }
+  switchMode(false)
   try{
    if(payload.length>16000)throw Error()
    const bytes=Uint8Array.from(atob(payload.replaceAll('-','+').replaceAll('_','/')),ch=>ch.charCodeAt(0))
@@ -216,9 +224,30 @@
    status.textContent='链接无法读取，请重新生成或使用文件传输。'
   }
  }
+ const direct=createPeerSync({
+  snapshot,validate,merge,save,counts,show,body,status,drawCode,
+  refresh:()=>go(mode,c),
+  close:()=>panel.close()
+ })
+ function switchMode(peerMode){
+  direct.stop()
+  $('#manualMode').setAttribute('aria-pressed',!peerMode)
+  $('#peerMode').setAttribute('aria-pressed',peerMode)
+ }
+ $('#manualMode').onclick=openPanel
+ $('#peerMode').onclick=()=>{
+  switchMode(true)
+  direct.home()
+ }
  $('#transfer').onclick=openPanel
  panel.querySelector('.noteHead button').onclick=()=>panel.close()
- panel.onclose=()=>{if(!panel.open)body.replaceChildren()}
+ panel.onclose=()=>{
+  if(!panel.open){
+   direct.stop()
+   body.replaceChildren()
+  }
+ }
+ window.addEventListener('pagehide',direct.stop)
  window.addEventListener('hashchange',receive)
  receive()
 })()
