@@ -33,9 +33,10 @@ const text=chapters.map((ch,i)=>{
 function go(m,i=c,n=-1){
  closeSearch();leaveReview();leaveReading()
  if(mode!==0&&m!==0)lastMap=null
- releaseMap();mode=m;c=m==2?Math.min(17,Math.max(1,i)):m==0?Math.min(17,i):i
- if((m===5)!==(location.hash==='#review')){
-  try{history.replaceState(null,'',location.pathname+(m===5?'#review':''))}catch{}
+ releaseMap();mode=m;c=m==2?Math.min(17,Math.max(1,i)):m==0||m==6?Math.min(17,i):i
+ const hash=m===5?'#review':m===6?'#practice':''
+ if((hash||['#review','#practice'].includes(location.hash))&&location.hash!==hash){
+  try{history.replaceState(null,'',location.pathname+location.search+hash)}catch{}
  }
  localStorage.chapter=c;main.className=m==0?'graph':''
  for(const button of document.querySelectorAll('nav button')){
@@ -44,7 +45,7 @@ function go(m,i=c,n=-1){
   if(selected)button.setAttribute('aria-current','page')
   else button.removeAttribute('aria-current')
  }
- menuButton.hidden=![1,2,4,5].includes(m)
+ menuButton.hidden=![1,2,4,5,6].includes(m)
  menuButton.setAttribute('aria-expanded','false')
  menuButton.setAttribute('aria-label','打开目录')
  main.innerHTML=(menuButton.hidden?'':'<aside></aside><div class="menuShade" onclick="setMenu(false)"></div>')+'<article><div class="page"></div></article>'
@@ -53,7 +54,7 @@ function go(m,i=c,n=-1){
  $('aside').innerHTML='<small>'+(m==1?'全书目录':'课后思考 · 67 题')+'</small>'+names.map((s,j)=>m==2&&!chapters[j].qs.length?'':btn(s,'go('+m+','+j+')',c==j)+(j==c&&m==1?text[j].map(([tag,t],k)=>tag=='H2'?btn('<small>'+t+'</small>','jump('+k+')'):'').join(''):'')).join('')
  $('aside .sel')?.scrollIntoView({block:'nearest'})
  }
- ;[graph,read,review,quiz,listen,studyRoom][m](n)
+ ;[graph,read,review,quiz,listen,studyRoom,practice][m](n)
 }
 function jump(k){if($('aside.open'))setMenu(false);document.querySelectorAll('.reader h2,.reader h3,.reader p,.reader li')[k]?.scrollIntoView()}
 function resize(d){size=Math.max(15,Math.min(28,size+d));localStorage.size=size;document.body.style.setProperty('--size',size+'px')}
@@ -249,15 +250,18 @@ find.oninput=()=>{
  }))
  text.forEach((arr,i)=>{
  let items=''
- function match(s,fn){
+ function match(s,fn,label=''){
  let k=s.indexOf(term);if(k<0)return
- items+=btn((k>25?'…':'')+s.slice(Math.max(0,k-25),k)+'<mark>'+s.slice(k,k+term.length)+'</mark>'+s.slice(k+term.length,k+term.length+45),fn);count++
+ items+=btn(label+(k>25?'…':'')+escapeNote(s.slice(Math.max(0,k-25),k))+'<mark>'+escapeNote(term)+'</mark>'+escapeNote(s.slice(k+term.length,k+term.length+45)),fn);count++
  }
  chapters[i].qs.forEach((q,j)=>match(q+'　'+answers[i][j],'go(2,'+i+','+j+')'))
+ exercises[i]?.forEach((group,t)=>group.forEach(({q,options},j)=>
+  match([q,...(options||[])].join('　'),`go(6,${i},[${t},${j}])`,`<small>练习 · ${practiceTypes[t]} ${j+1}</small><br>`)
+ ))
  arr.forEach(([,s],j)=>match(s,'go(1,'+i+','+j+')'))
  if(items)html+='<h3>'+names[i]+'</h3>'+items
  })
- results.firstElementChild.innerHTML='<small role="status">图谱、教材与课后题　/　'+count+' 处匹配</small>'+(html||'<p>没有找到匹配内容，试试更短的关键词。</p>')
+ results.firstElementChild.innerHTML='<small role="status">图谱、教材、课后题与练习　/　'+count+' 处匹配</small>'+(html||'<p>没有找到匹配内容，试试更短的关键词。</p>')
 }
 document.onkeydown=e=>{
  if(e.defaultPrevented||document.querySelector('dialog[open]'))return
@@ -267,4 +271,4 @@ document.onkeydown=e=>{
   else if($('aside.open'))setMenu(false)
  }
 }
-go(location.hash==='#review'?5:0)
+go(location.hash==='#review'?5:location.hash==='#practice'?6:0)
