@@ -1,12 +1,10 @@
-header{gap:2.5vw}
-nav button{flex:none}
 #maskSwitch{border:1px solid #ebdacf;color:var(--red)}
 #maskSwitch[aria-pressed=true],.redBtn{background:var(--red);color:white}
 .redBtn:hover{background:#912416;color:white}
 .maskOptions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;flex-basis:100%;padding-top:6px;font-size:14px}
-.maskOptions label,.flip label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.maskOptions label,.flip label{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
 .maskOptions [type=checkbox],.studying [type=checkbox]{accent-color:#b23925;width:18px;height:18px;min-height:0;padding:0;margin:0;flex-shrink:0;cursor:pointer}
-.maskOptions button{padding:4px 9px;background:#f4efe6;min-height:32px}
+.maskOptions button{padding:4px 9px;background:#f4efe6}
 #coverCount{margin-left:auto;margin-right:0}
 .recitingText .stripe[role]{cursor:pointer}
 .reader.recitingText .stripe.covered{color:transparent!important;background:var(--hue);text-shadow:none;box-shadow:none;user-select:none;-webkit-user-select:none;border-radius:5px;border:0;transition:background-color .15s}
@@ -14,27 +12,32 @@ nav button{flex:none}
 .reader.recitingText :is(p,li,h3,h2){scroll-margin-top:165px}
 .studying aside{width:264px;padding:20px 12px}
 .studying aside button{display:flex;gap:8px;justify-content:space-between;font-size:14px;align-items:center;margin:2px 0}
-.studying aside em{font-size:12px;font-style:normal;color:#84766c;flex-shrink:0}
+.studying aside em{font-size:13px;font-style:normal;color:var(--muted);flex-shrink:0}
 .studying .page{max-width:860px}
 .sTop,.sBottom,.sControls,.sActions,#studyProgress,.grades{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sTop,.sBottom{justify-content:space-between}
 .sTop a{font-size:14px;text-decoration:none}
 #studyProgress{font-size:14px;color:#786759}
-#studyProgress progress{flex:1;height:9px;accent-color:#b44b35;min-width:80px}
 .sControls{margin:22px 0 10px}
-.sControls select,.sControls input{border:1px solid var(--line);background:#fff;font:14px system-ui;color:var(--ink);height:40px;padding:0 10px;border-radius:9px}
+.sControls select,.sControls input{border:1px solid var(--line);background:#fff;font:14px system-ui;color:var(--ink);min-height:44px;padding:0 10px;border-radius:9px}
 .sControls input{flex:1;min-width:150px}
 .sActions{padding-bottom:16px;border-bottom:1px solid var(--line)}
 .sActions small{margin-left:auto}
 #topics section{display:flex;gap:15px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--line)}
-#topics section>input{margin-top:9px}
+.checkTarget{display:grid;place-items:center;width:44px;height:44px;margin:-6px -8px 0 -10px;cursor:pointer;flex:none}
+.checkTarget input[type=checkbox]{width:20px;height:20px}
+kbd{font:inherit;font-size:.84em;opacity:.85}
+.sTop a{display:inline-flex;align-items:center;min-height:44px}
+#topics summary{position:relative}
+#topics .sMeta{padding-right:22px}
+#topics summary>span:last-child{text-wrap:pretty}
 #topics details{flex:1;min-width:0}
 #topics summary{font:600 18px/1.65 var(--song);padding:3px 0;list-style:none;overflow-wrap:anywhere}
 #topics summary::-webkit-details-marker{display:none}
-#topics summary:hover{color:var(--red)}
-#topics summary::after{content:' ＋';font:14px system-ui;color:#a98672}
+@media(hover:hover){#topics summary:hover{color:var(--red)}}
+#topics summary::after{content:'＋';position:absolute;right:0;top:5px;font:15px system-ui;color:var(--muted)}
 #topics details[open] summary::after{content:' −'}
-#topics section:has(input:checked) summary{color:#577961}
+#topics section:has(input:checked) summary{color:#396744}
 #topics [data-action=single]{font-size:14px;background:#f7f1e8;color:var(--red);flex-shrink:0;margin-top:5px}
 .sMeta{display:block;font:13px/1.8 system-ui;color:#796957}
 .sMeta:before{content:'';display:inline-block;width:9px;height:9px;background:var(--hue);border-radius:50%;margin-right:6px}
@@ -43,7 +46,7 @@ nav button{flex:none}
 .studying li{padding:5px 0;white-space:pre-wrap}
 .studying li::marker{color:#ad442b;font:14px system-ui}
 .studying blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
-.toText{font:16px system-ui;padding:3px 7px;color:#99624b;min-height:28px}
+.toText{font:16px system-ui;padding:3px 7px;color:#99624b}
 .flip{text-align:center;padding:clamp(18px,3vw,32px) clamp(18px,4vw,46px);background:white;box-shadow:var(--shadow);border-radius:20px;margin:16px 0;border-top:4px solid #a63723}
 .flip h2{margin:22px auto;max-width:660px;font-size:clamp(22px,2vw,28px);overflow-wrap:anywhere}
 .flip:has([data-action=flip]){display:grid;place-content:center;justify-items:center;min-height:min(48dvh,430px)}
@@ -59,21 +62,16 @@ nav button{flex:none}
 .grades button:nth-child(2){background:#fcf2da;color:#825619}
 .grades button:nth-child(3){background:#e5f0e6;color:#236144}
 .grades button:nth-child(4){background:#e6eef9;color:#295d91}
-.grades button:hover{box-shadow:inset 0 0 0 1px currentColor}
+@media(hover:hover){.grades button:hover{box-shadow:inset 0 0 0 1px currentColor}}
 .grades small{display:block;color:inherit}
 .sBottom{padding-top:10px}
-@media(min-width:851px) and (max-width:1150px){header{gap:1vw;padding-inline:1.5vw}.logo span{display:none}nav{gap:1px}nav button{padding-inline:7px;font-size:14px}#find{width:170px}}
-@media(max-width:850px){
-header{gap:0 8px}
-.readBar{gap:2px}
-.readBar button{font-size:13px;padding:4px 6px}
-#topics section{gap:8px}#topics summary{font-size:16px}#topics [data-action=single]{padding-inline:7px}
-.maskOptions{gap:7px;font-size:13px}.maskOptions button{min-height:28px}
+@media(max-width:850px), (max-width:1024px) and (max-height:540px){
+#topics section{gap:9px}#topics summary{font-size:17px}#topics [data-action=single]{padding-inline:7px}
+.maskOptions{gap:3px 8px;font-size:14px}
 .reader.recitingText :is(p,li,h3,h2){scroll-margin-top:205px}
 .grades{gap:5px}.grades button{font-size:13px}
 .sTop{gap:4px}.sTop button{padding:5px}
 .sActions{font-size:14px;gap:4px}.sActions button{padding:7px}
-nav{gap:1px}nav button{font-size:13px;padding-inline:5px}
 }
 @media(prefers-reduced-motion:no-preference){
 .sAnswer,#topics details[open] ol{animation:unfold .23s ease-out}
@@ -83,15 +81,33 @@ nav{gap:1px}nav button{font-size:13px;padding-inline:5px}
 .studying aside{width:clamp(230px,21vw,284px)}
 }
 @media(max-width:600px){
-.readBar{gap:2px;padding:6px 0}
-.readBar button{font-size:12px;padding:4px;min-height:32px}
-.readBar #inkToggle:disabled{display:none}
-.maskOptions{gap:4px 10px;font-size:12px}
+.maskOptions{gap:2px 6px;font-size:.82rem;padding-top:0;justify-content:space-between}
+.maskOptions button{padding:4px 7px}
+.maskOptions label{gap:4px}
+#coverCount{font-size:.8rem}
+.sControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 10px}
+.sControls select{font-size:1rem;min-width:0;width:100%}
+#studySearch{grid-column:1/-1;width:100%;min-width:0}
+.sTop a,.sTop small{font-size:.82rem}
+.sTop+h1{margin:6px 0 14px}
+.sActions button{padding-inline:10px}
+.sActions small{font-size:.8rem}
+#studyProgress{font-size:.84rem}
+.grades{flex-wrap:nowrap;z-index:1}
+.grades button{font-size:.93rem;line-height:1.55;padding-block:9px;min-width:0}
+.grades small{font-size:.79rem;letter-spacing:0}
+.studying kbd{display:none}
+.studying ol{font-size:1.075rem}
+.sBottom{gap:0}
+.sBottom button{padding-inline:5px}
+.flip h2{font-size:1.34rem;line-height:1.55}
+.flip [data-action=flip]{width:100%}
+.flip:has([data-action=flip]){min-height:clamp(200px,46dvh,440px)}
+#transferBody .row button{flex:1}
+#transferBody .row button:only-child{flex-basis:100%}
 #coverCount{display:block}
 }
 
-#transfer{flex:none;color:var(--red);background:#faf0e9;font-size:14px}
-#transfer:hover{background:#f5ded2}
 #transferPanel{width:min(460px,95vw)}
 #transferBody .row{flex-wrap:wrap;gap:8px;margin:12px 0}
 #transferBody button{background:#f4efe7;font-size:14px}
@@ -100,15 +116,11 @@ nav{gap:1px}nav button{font-size:13px;padding-inline:5px}
 #transferBody textarea{display:block;width:100%;padding:10px;border:1px solid var(--line);font:14px system-ui;resize:vertical}
 #transferStatus{display:block;margin-top:12px;color:#8c3927}
 #transferStatus:empty{display:none}
-@media(min-width:851px){header{gap:1.6vw}#find{width:clamp(110px,15vw,236px)}}
-@media(min-width:851px) and (max-width:1060px){header{gap:8px}nav button{padding-inline:5px}#find{width:120px}}
-@media(max-width:850px){
- #find{flex:1;min-width:0;width:0;font-size:16px}
- #transfer{padding:4px 8px}
+
+@media(max-width:850px), (max-width:1024px) and (max-height:540px){
  #transferPanel{padding-inline:18px}
  #transferPanel textarea,.noteDialog textarea,#studySearch{font-size:16px}
 }
-@media(max-width:405px){nav button{padding-inline:3px;font-size:clamp(11px,3.2vw,13px)}}
 
 .syncModes{display:flex;gap:3px;padding:4px;margin:2px 0 16px;border-radius:12px;background:#f3eee6}
 .syncModes button{flex:1;font-size:14px;padding:6px 4px}

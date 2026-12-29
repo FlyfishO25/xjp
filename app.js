@@ -1,4 +1,25 @@
-const $=s=>document.querySelector(s),main=$('main'),find=$('#find'),tabs=['知识图谱','教材阅读','课后思考','习题测验','音频伴读','复习室']
+const $=s=>document.querySelector(s),main=$('main'),find=$('#find')
+const mobile=matchMedia('(max-width:850px), (max-width:1024px) and (max-height:540px)')
+const menuButton=$('#menu'),results=$('#results')
+function setMenu(open){
+ const aside=$('aside')
+ if(!aside)return
+ aside.classList.toggle('open',open)
+ menuButton.setAttribute('aria-expanded',open)
+ menuButton.setAttribute('aria-label',open?'关闭目录':'打开目录')
+ main.querySelector('article').inert=open
+ if(open){
+  const current=aside.querySelector('.sel')||aside.querySelector('button')
+  current?.focus({preventScroll:true})
+  current?.scrollIntoView({block:'nearest'})
+ }else if(mobile.matches)menuButton.focus({preventScroll:true})
+}
+menuButton.onclick=()=>setMenu(!$('aside.open'))
+mobile.addEventListener('change',()=>{if($('aside.open'))setMenu(false)})
+$('nav').onclick=e=>{
+ const button=e.target.closest('[data-mode]')
+ if(button)go(+button.dataset.mode)
+}
 const short='导论 中国特色社会主义 中国式现代化 党的领导 人民立场 改革开放 高质量发展 教育科技人才 人民民主 依法治国 文化强国 社会建设 生态文明 国家安全 国防军队 祖国统一 大国外交 从严治党'.split(' ')
 const names=book.map(x=>x.name).concat('结语','后记'),num=i=>String(i).padStart(2,'0')
 const btn=(s,fn,on=false)=>'<button class="'+(on?'sel':'')+'" onclick="'+fn+'">'+s+'</button>'
@@ -10,17 +31,23 @@ const text=chapters.map((ch,i)=>{
  return [...d.querySelectorAll('h2,h3,p,li')].map(e=>[e.tagName,e.textContent])
 })
 function go(m,i=c,n=-1){
- leaveReview();leaveReading()
+ closeSearch();leaveReview();leaveReading()
  if(mode!==0&&m!==0)lastMap=null
  releaseMap();mode=m;c=m==2?Math.min(17,Math.max(1,i)):m==0?Math.min(17,i):i
  if((m===5)!==(location.hash==='#review')){
   try{history.replaceState(null,'',location.pathname+(m===5?'#review':''))}catch{}
  }
- localStorage.chapter=c;find.value='';main.className=m==0?'graph':''
- $('nav').innerHTML=[0,1,5,2,3,4].map(j=>btn(tabs[j],'go('+j+')',j==mode)).join('')
- $('nav .sel').scrollIntoView({block:'nearest',inline:'nearest'})
- $('#menu').style.visibility=[1,2,4,5].includes(m)?'visible':'hidden'
- main.innerHTML=([1,2,4,5].includes(m)?'<aside></aside>':'')+'<article><div class="page"></div></article>'
+ localStorage.chapter=c;main.className=m==0?'graph':''
+ for(const button of document.querySelectorAll('nav button')){
+  const selected=+button.dataset.mode===mode
+  button.classList.toggle('sel',selected)
+  if(selected)button.setAttribute('aria-current','page')
+  else button.removeAttribute('aria-current')
+ }
+ menuButton.hidden=![1,2,4,5].includes(m)
+ menuButton.setAttribute('aria-expanded','false')
+ menuButton.setAttribute('aria-label','打开目录')
+ main.innerHTML=(menuButton.hidden?'':'<aside></aside><div class="menuShade" onclick="setMenu(false)"></div>')+'<article><div class="page"></div></article>'
  main.scrollTop=0
  if(m==1||m==2){
  $('aside').innerHTML='<small>'+(m==1?'全书目录':'课后思考 · 67 题')+'</small>'+names.map((s,j)=>m==2&&!chapters[j].qs.length?'':btn(s,'go('+m+','+j+')',c==j)+(j==c&&m==1?text[j].map(([tag,t],k)=>tag=='H2'?btn('<small>'+t+'</small>','jump('+k+')'):'').join(''):'')).join('')
@@ -28,11 +55,11 @@ function go(m,i=c,n=-1){
  }
  ;[graph,read,review,quiz,listen,studyRoom][m](n)
 }
-function jump(k){$('aside')?.classList.remove('open');document.querySelectorAll('.reader h2,.reader h3,.reader p,.reader li')[k]?.scrollIntoView()}
+function jump(k){if($('aside.open'))setMenu(false);document.querySelectorAll('.reader h2,.reader h3,.reader p,.reader li')[k]?.scrollIntoView()}
 function resize(d){size=Math.max(15,Math.min(28,size+d));localStorage.size=size;document.body.style.setProperty('--size',size+'px')}
 function read(n){
  resize(0)
- $('.page').innerHTML='<div class="row"><small>教材原文　/　'+num(c)+'</small>'+btn('A−','resize(-1)')+btn('A+','resize(1)')+btn('导学','go(0)')+(chapters[c].qs.length?btn('课后题','go(2)'):'')+'</div><div class="reader">'+chapters[c].html+'</div>'+(c<19?btn('下一篇　'+names[c+1]+' →','go(1,c+1)'):'')
+ $('.page').innerHTML='<div class="row"><small>教材原文　/　'+num(c)+'</small><button aria-label="减小字号" onclick="resize(-1)">A−</button><button aria-label="增大字号" onclick="resize(1)">A+</button></div><div class="readLinks">'+btn('教材导学','go(0,c,-2)')+(chapters[c].qs.length?btn('课后题','go(2)'):'')+'</div><div class="reader">'+chapters[c].html+'</div>'+(c<19?btn('下一篇　'+names[c+1]+' →','go(1,c+1)'):'')
  if(chapters[c].qs.length){
   document.querySelectorAll('.reader li').forEach(li=>{
    let j=chapters[c].qs.indexOf(li.textContent)
@@ -92,7 +119,7 @@ function updateRating(){
  })
  let done=questionList.filter(q=>marked[q.id]=='yes').length
  let weak=questionList.filter(q=>marked[q.id]=='again').length
- $('#progress').innerHTML='<small>全书已掌握 '+done+' / 67</small><progress max="67" value="'+done+'"></progress>'+btn(onlyWeak?'返回本章':'待复习 · '+weak,onlyWeak?'review()':'showWeak()',onlyWeak)
+ $('#progress').innerHTML='<small>全书已掌握 '+done+' / 67</small><progress aria-label="全书掌握进度" max="67" value="'+done+'"></progress>'+btn(onlyWeak?'返回本章':'待复习 · '+weak,onlyWeak?'review()':'showWeak()',onlyWeak)
 }
 function showWeak(){review(-1,true)}
 function cloze(button){
@@ -121,14 +148,14 @@ function review(n=-1,weak=false){
  (ids.length?'':'<p>暂无待复习题目。展开答案后可以标记「再背一次」。</p>')+ids.map(k=>{
   const {q,i,j,id}=questionList[k]
   return `<section class="question card"><small>${short[i]}　/　${num(j+1)}</small><h3>${light(q,cues[k][0])}</h3>
-  <details class="draft"><summary>写下我的思路</summary><textarea rows="3" placeholder="在此输入，自动保存在本机" oninput="localStorage['draft${id}']=this.value" id="draft${id}"></textarea></details>
+  <details class="draft"><summary>写下我的思路</summary><textarea aria-label="我的答题思路" rows="3" placeholder="在此输入，自动保存在本机" oninput="localStorage['draft${id}']=this.value" id="draft${id}"></textarea></details>
   <details class="reveal"><summary><span>核对参考要点</span></summary>
   <button class="cloze" aria-pressed="false" onclick="cloze(this)">遮住关键词</button>
   <div class="answer">${answers[i][j].split(/(?<=。)/).map(t=>'<p>'+light(t,cues[k][1])+'</p>').join('')}</div>
   <div class="source">${sourceLink(j,i)}</div><div class="row">${[['again','再背一次'],['yes','已掌握']].map(([v,label])=>`<button data-rate="${v}" data-id="${id}" onclick="rate('${id}','${v}')">${label}</button>`).join('')}</div></details></section>`
  }).join('')+(!weak&&c<17?'<p>'+btn('下一章 →','go(2,c+1)')+'</p>':'')
  updateRating()
- document.querySelectorAll('textarea').forEach(e=>e.value=localStorage[e.id]||'')
+ main.querySelectorAll('textarea').forEach(e=>e.value=localStorage[e.id]||'')
  $('article').scrollTop=0
  if(n>=0){
   let el=document.querySelectorAll('.card')[n]
@@ -136,23 +163,85 @@ function review(n=-1,weak=false){
  }
 }
 let choices=JSON.parse(localStorage.choices||'{}')
-function choose(j,k){choices[j]=k;localStorage.choices=JSON.stringify(choices);quiz()}
+function choose(j,k){
+ choices[j]=k
+ localStorage.choices=JSON.stringify(choices)
+ showChoice(j)
+ updateScore()
+}
+function showChoice(j){
+ const row=document.querySelectorAll('.question.list')[j]
+ const correct='ABCD'.indexOf(key[j])
+ row.querySelectorAll('button').forEach((button,k)=>{
+  const picked=choices[j]===k
+  button.classList.toggle('good',k===correct)
+  button.classList.toggle('bad',picked&&k!==correct)
+  button.setAttribute('aria-pressed',picked)
+ })
+ row.querySelector('small').textContent=(choices[j]===correct?'正确':'再想一想')+'　·　参考选项 '+key[j]
+}
+function updateScore(){
+ const score=tests.filter((_,j)=>'ABCD'[choices[j]]===key[j]).length
+ $('#score').textContent='完成 '+Object.keys(choices).length+' / 10　 得分 '+score*10+' / 100'
+}
 function quiz(){
- let labels='ABCD',score=tests.filter((_,j)=>labels[choices[j]]==key[j]).length
- $('.page').innerHTML='<small>学思政　/　单选题　·　每题 10 分</small><h1>习题测验</h1><p class="muted">本次各章显示相同试卷，已合并。按教材整理参考选项，作答后即时显示。</p><div class="row"><small>完成 '+Object.keys(choices).length+' / 10　　得分 '+score*10+' / 100</small>'+btn('重新练习','choices={};localStorage.removeItem(\'choices\');quiz()')+'</div>'+tests.map(([title,...opts],j)=>'<div class="question list"><h3>'+num(j+1)+'　'+light(title,[quizCues[j]])+'</h3>'+opts.map((s,k)=>'<button class="'+(j in choices?(labels[k]==key[j]?'good':choices[j]==k?'bad':''):'')+'" onclick="choose('+j+','+k+')">'+labels[k]+'　'+s+'</button>').join('')+(j in choices?'<small>'+(labels[choices[j]]==key[j]?'正确':'再想一想')+'　·　参考选项 '+key[j]+'</small>':'')+'</div>').join('')
+ $('.page').innerHTML=`<small>学思政　/　单选题　·　每题 10 分</small><h1>习题测验</h1>
+  <p class="muted">各章试卷相同，已合并为一套。作答后即时显示按教材整理的参考选项。</p>
+  <div class="row quizBar"><small id="score"></small><button id="restart">重新练习</button></div>`+
+  tests.map(([title,...opts],j)=>`<section class="question list">
+   <h3>${num(j+1)}　${light(title,[quizCues[j]])}</h3>
+   ${opts.map((s,k)=>`<button aria-pressed="false" onclick="choose(${j},${k})"><b>${'ABCD'[k]}</b><span>${s}</span></button>`).join('')}
+   <small role="status"></small></section>`).join('')
+ $('#restart').onclick=()=>{choices={};localStorage.removeItem('choices');quiz()}
+ tests.forEach((_,j)=>{if(j in choices)showChoice(j)})
+ updateScore()
 }
 function listen(){
  let titles=['“看不见的手”和“看得见的手”都要用好','保持战略定力，抓细抓实各项防疫工作'],t=tracks[track]
  $('aside').innerHTML='<small>资源中心　/　语音伴读</small>'+titles.map((s,j)=>btn(s,'track='+j+';go(4)',j==track)).join('')
  let lines=[...t.lines.split('\n学习')[0].matchAll(/(\d+:\d+:\d+)\s+([\s\S]*?)(?=\d+:\d+:\d+|$)/g)]
- $('.page').innerHTML='<small>'+t.title+'</small><h1>'+titles[track]+'</h1><p class="muted">平台 AI 字幕，可能存在误听。点击句子定位播放。</p><audio controls src="'+t.file+'"></audio><div class="list">'+lines.map(([,time,s])=>'<button data-sec="'+time.split(':').reduce((a,b)=>a*60+Number(b),0)+'" onclick="seek(this)"><span class="time">'+time+'</span>'+s+'</button>').join('')+'</div>'
+ $('.page').innerHTML='<small>'+t.title+'</small><h1>'+titles[track]+'</h1><p class="muted">平台 AI 字幕，可能存在误听。点击句子定位播放。</p><audio controls aria-label="伴读播放器" src="'+t.file+'"></audio><div class="list transcript">'+lines.map(([,time,s])=>'<button data-sec="'+time.split(':').reduce((a,b)=>a*60+Number(b),0)+'" onclick="seek(this)"><span class="time">'+time.replace(/^00:/,'')+'</span><span>'+s+'</span></button>').join('')+'</div>'
  let player=$('audio'),rows=[...document.querySelectorAll('[data-sec]')]
- player.ontimeupdate=()=>{let active=rows.filter(e=>+e.dataset.sec<=player.currentTime).at(-1);rows.forEach(e=>e.classList.toggle('sel',active==e))}
+ let current
+ player.ontimeupdate=()=>{
+  const active=rows.filter(e=>+e.dataset.sec<=player.currentTime).at(-1)
+  if(current===active)return
+  current?.classList.remove('sel')
+  current?.removeAttribute('aria-current')
+  current=active
+  active?.classList.add('sel')
+  active?.setAttribute('aria-current','true')
+ }
 }
 function seek(e){$('audio').currentTime=+e.dataset.sec;$('audio').play()}
+function openSearch(){
+ if($('aside.open'))setMenu(false)
+ $('header').classList.add('searching')
+ $('#openSearch').setAttribute('aria-expanded','true')
+ find.focus()
+}
+function closeSearch(){
+ const restore=$('header').classList.contains('searching')
+ $('header').classList.remove('searching')
+ $('#openSearch').setAttribute('aria-expanded','false')
+ find.value='';find.blur()
+ main.inert=false;results.hidden=true
+ results.firstElementChild.replaceChildren()
+ if(restore&&mobile.matches)$('#openSearch').focus({preventScroll:true})
+}
+$('#openSearch').onclick=openSearch
+$('#cancelSearch').onclick=closeSearch
+find.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)find.blur()}
 find.oninput=()=>{
- leaveReview();leaveReading();releaseMap();let term=find.value.trim();if(!term)return go(mode);$('#menu').style.visibility='hidden'
- main.className='';main.innerHTML='<article><div class="page list"></div></article>'
+ const term=find.value.trim()
+ results.hidden=!term;main.inert=!!term
+ if(!term){
+  results.firstElementChild.replaceChildren()
+  if(!mobile.matches)$('header').classList.remove('searching')
+  return
+ }
+ $('header').classList.add('searching')
+ results.scrollTop=0
  let count=0,html=''
  atlas.forEach((g,i)=>g.groups.flatMap(a=>a.nodes).forEach((node,j)=>{
   let hit=[node.title,...node.items].find(x=>x.includes(term))
@@ -168,7 +257,14 @@ find.oninput=()=>{
  arr.forEach(([,s],j)=>match(s,'go(1,'+i+','+j+')'))
  if(items)html+='<h3>'+names[i]+'</h3>'+items
  })
- $('.page').innerHTML='<small>图谱、教材与课后题　/　'+count+' 处匹配</small>'+html
+ results.firstElementChild.innerHTML='<small role="status">图谱、教材与课后题　/　'+count+' 处匹配</small>'+(html||'<p>没有找到匹配内容，试试更短的关键词。</p>')
 }
-document.onkeydown=e=>{if(e.defaultPrevented||document.querySelector("dialog[open]"))return;if(e.key=='/'&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();find.focus()}if(e.key=='Escape'&&e.target.tagName!=='TEXTAREA'){find.blur();go(mode)}}
+document.onkeydown=e=>{
+ if(e.defaultPrevented||document.querySelector('dialog[open]'))return
+ if(e.key==='/'&&!e.target.matches('input,textarea,select')){e.preventDefault();openSearch()}
+ if(e.key==='Escape'){
+  if($('header.searching')||e.target===find)closeSearch()
+  else if($('aside.open'))setMenu(false)
+ }
+}
 go(location.hash==='#review'?5:0)

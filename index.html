@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>习概论 · 研读室</title>
 <script>
 // Pick the palette before the first paint, including on a local file.
@@ -29,14 +29,26 @@
  })
 })()
 </script>
-<link rel="stylesheet" href="study.css">
-<link rel="stylesheet" href="reading.css?v=4">
-<link rel="stylesheet" href="recite.css?v=3">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="study.css?v=5">
+<link rel="stylesheet" href="reading.css?v=5">
+<link rel="stylesheet" href="recite.css?v=5">
+<link rel="stylesheet" href="theme.css?v=5">
 <header>
-<button id="menu" aria-label="打开目录" onclick="document.querySelector('aside')?.classList.toggle('open')">☰</button>
-<b class="logo" onclick="go(0)"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path fill="#b83827" d="M0 5Q8 4 14 9V29Q8 24 0 25ZM30 5Q22 4 16 9V29Q22 24 30 25Z"/><path fill="#d49652" d="M4 1Q9 1 14 6Q8 3 4 3ZM26 1Q21 1 16 6Q22 3 26 3Z"/></svg>习概论 <span>研读室</span></b>
-<nav></nav><input id="find" type="search" placeholder="搜索知识点、教材与习题   /">
+<button id="menu" aria-label="打开目录" aria-expanded="false" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg></button>
+<button class="logo" aria-label="习概论研读室，返回知识图谱" onclick="go(0)"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path fill="#b83827" d="M0 5Q8 4 14 9V29Q8 24 0 25ZM30 5Q22 4 16 9V29Q22 24 30 25Z"/><path fill="#d49652" d="M4 1Q9 1 14 6Q8 3 4 3ZM26 1Q21 1 16 6Q22 3 26 3Z"/></svg>习概论 <span>研读室</span></button>
+<nav aria-label="学习模块">
+<button data-mode="0" aria-label="知识图谱"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10.5 8l-4 7M13.5 8l4 7M8 18h8"/></svg><span>知识图谱</span><span class="short">图谱</span></button>
+<button data-mode="1" aria-label="教材阅读"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2v15"/></svg><span>教材阅读</span><span class="short">教材</span></button>
+<button data-mode="5" aria-label="复习室"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8H3V3m0 5a9 9 0 1 1 0 8M3 8h5m4 0v5l3 2"/></svg><span>复习室</span><span class="short">复习</span></button>
+<button data-mode="2" aria-label="课后思考"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-5 4zM7 9h10M7 13h6"/></svg><span>课后思考</span><span class="short">思考</span></button>
+<button data-mode="3" aria-label="习题测验"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 2h8v4H8zM8 14l3 3 5-6"/></svg><span>习题测验</span><span class="short">测验</span></button>
+<button data-mode="4" aria-label="音频伴读"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4a9 9 0 1 1 18 0v4M3 14h4v7H5a2 2 0 0 1-2-2zM21 14h-4v7h2a2 2 0 0 0 2-2z"/></svg><span>音频伴读</span><span class="short">伴读</span></button>
+</nav>
+<button id="openSearch" aria-label="搜索" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5a7.5 7.5 0 1 0 15 0 7.5 7.5 0 1 0-15 0M16 16l5 5"/></svg></button>
+<div class="searchBar">
+ <input id="find" type="search" aria-keyshortcuts="/" aria-label="搜索知识点、教材与习题" enterkeyhint="search" placeholder="搜索知识点、教材与习题">
+ <button id="cancelSearch">取消</button>
+</div>
 <div class="headerActions">
  <button id="themeToggle" aria-label="深色模式">
   <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -44,10 +56,11 @@
    <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
   </svg>
  </button>
- <button id="transfer" aria-label="同步学习记录">同步</button>
+ <button id="transfer" aria-label="同步学习记录"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 16-5l2 3m0-5v5h-5M21 13a9 9 0 0 1-16 5l-2-3m0 5v-5h5"/></svg>同步</button>
 </div>
 </header>
 <main></main>
+<article id="results" hidden aria-label="搜索结果"><div class="page list"></div></article>
 <dialog id="transferPanel" class="noteDialog" aria-labelledby="transferTitle">
 <div class="noteHead"><strong id="transferTitle">同步学习记录</strong><button aria-label="关闭">×</button></div>
 <div class="syncModes" role="group" aria-label="同步方式">
@@ -58,5 +71,5 @@
 <small role="status" id="transferStatus"></small>
 </dialog>
 <script src="book.js"></script><script src="content.js"></script><script src="answers.js"></script><script src="tracks.js"></script>
-<script src="atlas.js"></script><script src="focus.js"></script><script src="wheel.js?v=2"></script><script src="passages.js"></script><script src="reading.js?v=4"></script><script src="recite.js?v=2"></script><script src="app.js?v=2"></script>
+<script src="atlas.js"></script><script src="focus.js"></script><script src="wheel.js?v=5"></script><script src="passages.js"></script><script src="reading.js?v=5"></script><script src="recite.js?v=5"></script><script src="app.js?v=5"></script>
 <script src="transfer-qr.js"></script><script src="peer-sync.js"></script><script src="transfer.js?v=3"></script></html>

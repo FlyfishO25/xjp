@@ -18,40 +18,58 @@ const clean=s=>s.replace(/^\s*\d+\s*[.．、]\s*/,'').trim()
 function graph(n){
  let chapter=atlas[c],nodes=chapter.groups.flatMap(g=>g.nodes),groups=chapter.groups
  let active=-1,selected=-1,cam={x:0,y:0,z:1},W,H,S,small,drawTask=0
- const button=(s,fn)=>'<button onclick="'+fn+'">'+s+'</button>'
  main.innerHTML=`<div class="chapterbar">
- <button class="catalog" aria-expanded="false">☰　章节目录 <span>⌄</span></button>
+ <button class="catalog" aria-expanded="false" aria-controls="catalog" aria-label="章节目录，当前为${names[c]}">
+ <span>章节目录</span><b>${short[c]}</b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
  <strong>${names[c]}</strong>
- <div class="step"><button title="上一章" ${!c?'disabled':''} onclick="go(0,c-1)">‹</button><span>${num(c+1)} / 18</span><button title="下一章" ${c===17?'disabled':''} onclick="go(0,c+1)">›</button></div>
- <button id="recall" aria-pressed="${recall}"><i></i>背诵模式</button>
+ <div class="step"><button aria-label="上一章" title="上一章" ${!c?'disabled':''} onclick="go(0,c-1)">‹</button><span>${num(c+1)} / 18</span><button aria-label="下一章" title="下一章" ${c===17?'disabled':''} onclick="go(0,c+1)">›</button></div>
+ <button id="recall" aria-label="背诵模式" aria-pressed="${recall}"><i></i>背诵<span>模式</span></button>
  </div>
  <div class="stage">
  <svg class="network" aria-label="本章知识图谱" xmlns="http://www.w3.org/2000/svg"><defs>
  <linearGradient id="red" x2="0.6" y2="1"><stop stop-color="#de5a27"/><stop offset="1" stop-color="#b42d1d"/></linearGradient>
  <linearGradient id="blue" x2=".6" y2="1"><stop stop-color="#487ed0"/><stop offset="1" stop-color="#2351a0"/></linearGradient>
  </defs><g id="net"></g></svg>
- <div class="mobileList">${groups.slice(2).concat(groups.slice(0,2)).map(g=>'<section><b>'+g.title+'</b>'+g.nodes.map(node=>'<button data-open="'+nodes.indexOf(node)+'">'+node.title+' ›</button>').join('')+'</section>').join('')}</div>
+ <div id="conceptList" class="mobileList" aria-label="本章知识点">${groups.slice(2).concat(groups.slice(0,2)).map(g=>'<section><b>'+g.title+'</b>'+g.nodes.map(node=>'<button data-open="'+nodes.indexOf(node)+'">'+node.title+'</button>').join('')+'</section>').join('')}</div>
  <div class="tip" hidden></div>
- <div class="dock"><span class="help">双指平移　·　捏合缩放　·　点击节点展开</span>
- <div class="tools"><button title="缩小" id="less">−</button><button id="scale" title="恢复全图">100%</button><button title="放大" id="more">＋</button><button id="fit" title="恢复全图">⛶</button></div>
- <button class="openGuide">教材导学　↗</button></div>
+ <div class="dock"><span class="help">拖动平移　·　捏合缩放　·　点击节点展开</span>
+ <div class="tools"><button title="缩小" id="less">−</button><button id="scale" title="恢复全图" aria-label="恢复全图">100%</button><button title="放大" id="more">＋</button><button id="fit" aria-label="恢复全图" title="恢复全图"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
+ <button id="listSize" aria-controls="conceptList" aria-expanded="false">展开清单</button>
+ <button class="openGuide">教材导学<span> ↗</span></button></div>
  <section id="popup" hidden></section>
  <div class="shade" hidden></div><div id="catalog" hidden>${book.map((b,i)=>btn(b.name,'go(0,'+i+')',i==c)).join('')}</div>
  </div>`
  const v=$('.network'),net=$('#net'),tip=$('.tip'),panel=$('#popup'),catalog=$('#catalog')
- const hint=()=>{$('.help').textContent=recall?'先回忆，再点虚线查看原句':'双指平移　·　捏合缩放　·　点击节点展开'}
+ const listButton=$('#listSize'),list=$('.mobileList')
+ function expandList(open){
+  list.classList.toggle('full',open)
+  listButton.setAttribute('aria-expanded',open)
+  listButton.textContent=open?'收起清单':'展开清单'
+  v.inert=open
+  $('.tools').inert=open
+ }
+ listButton.onclick=()=>expandList(!list.classList.contains('full'))
+ const hint=()=>{$('.help').textContent=recall?'先回忆，再点虚线查看原句':'拖动平移　·　捏合缩放　·　点击节点展开'}
  hint()
  function menu(open){
   catalog.hidden=$('.shade').hidden=!open
   $('.catalog').setAttribute('aria-expanded',open)
-  if(open&&active>=0)close()
-  if(open)catalog.querySelector('.sel').scrollIntoView({block:'nearest'})
+  if(open&&!panel.hidden)close()
+  v.inert=open||list.classList.contains('full')
+  $('.dock').inert=list.inert=open
+  const target=open?catalog.querySelector('.sel'):$('.catalog')
+  target.focus({preventScroll:true})
+  if(open)target.scrollIntoView({block:'nearest'})
  }
  $('.catalog').onclick=()=>menu(catalog.hidden);$('.shade').onclick=()=>menu(false)
  function render(){
   W=v.clientWidth;H=v.clientHeight
   if(!W||!H)return
-  small=W<720
+  small=getComputedStyle(list).display!=='none'
+  if(!small&&list.classList.contains('full')){
+   expandList(false)
+   v.inert=active>=0||!catalog.hidden
+  }
   S=small?Math.min(H,W)/640:Math.min(H/820,W/1510)
   let radius=236,bands='',stems='',dots='',leaves='',defs='',half=W/(2*S)-26
   const font=Math.min(23,Math.max(15,13.6/S)),lh=font*1.55
@@ -71,10 +89,10 @@ function graph(n){
     bands+=`<g class="sector" data-group="${gi}" tabindex="0" role="button" aria-label="${g.title}"><path fill="${gi%2?'#feeadf':'#fce0d1'}" d="${ring(a,b,117,292)}"/><path fill="${gi%2?'#facdbc':'#f7beaa'}" d="${ring(a,b,117,165)}"/><text font-size="${fs}" letter-spacing="${fs>=18?2:0}"><textPath href="#${id}" startOffset="50%">${name}</textPath></text></g>`
     for(const node of g.nodes){
      let idx=nodes.indexOf(node),angle=(place+++.5)*step*side
-     let [x,y]=circlePoint(angle,radius),r=Math.min(37,step*radius*.465)
+     let [x,y]=circlePoint(angle,radius),r=Math.min(small?45:37,step*radius*.465)
      let title=node.title.length>9?node.title.slice(0,8)+'…':node.title
      let len=title.length<=4?2:3,fs=title.length<=4?r*.51:r*.421
-     dots+=`<g transform="translate(${x},${y})" data-id="${idx}" role="button" tabindex="0" aria-label="${node.title}" class="node"><g style="--delay:${place*24}ms"><circle r="${r+2}" fill="#fff"/><circle r="${r}" fill="url(#blue)"/>${stacked(title,len,fs)}</g></g>`
+     dots+=`<g transform="translate(${x},${y})" data-id="${idx}" role="button" tabindex="0" aria-label="${node.title}" class="node"><g><circle r="${r+2}" fill="#fff"/><circle r="${r}" fill="url(#blue)"/>${stacked(title,len,fs)}</g></g>`
      labels.push({x,y,r,idx,angle,node})
     }
    }
@@ -161,13 +179,13 @@ function graph(n){
    hover(e);if(!tip.hidden){tip.style.left=Math.min(W-tip.offsetWidth-10,Math.max(8,e.clientX+16))+'px';tip.style.top=Math.max(4,Math.min(H-tip.offsetHeight,e.clientY-v.getBoundingClientRect().top+20))+'px'}
    return
   }
-  if(!dragged&&Math.hypot(e.x-down.x,e.y-down.y)<4)return
+  if(!dragged&&Math.hypot(e.x-down.x,e.y-down.y)<(e.pointerType==='touch'?9:4))return
   dragged=true
   let prev=pointers.size==2?span():null
   pointers.set(e.pointerId,e)
   if(prev){
    let [distance,x,y]=span()
-   zoom(distance/Math.max(1,prev[0]),x,y);cam.x+=x-prev[1];cam.y+=y-prev[2]
+   zoom(distance/Math.max(1,prev[0]),prev[1],prev[2]);cam.x+=x-prev[1];cam.y+=y-prev[2]
   }else{cam.x+=e.x-old.x;cam.y+=e.y-old.y}
   redraw()
  }
@@ -218,10 +236,11 @@ function graph(n){
  }
  function close(){
   linesCleanup()
-  v.inert=$('.dock').inert=$('.mobileList').inert=false
+  v.inert=list.classList.contains('full')
+  $('.dock').inert=list.inert=false
   const target=net.querySelector('.node[data-id="'+active+'"]')
   const expanded=panel.querySelector('.branchRoot h2')
-  if(target&&expanded&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(target&&expanded&&!small&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
    const from=expanded.getBoundingClientRect(),to=target.getBoundingClientRect()
    const ghost=expanded.cloneNode(true)
    const style=getComputedStyle(expanded)
@@ -233,18 +252,20 @@ function graph(n){
    v.animate([{opacity:.18},{opacity:1}],{duration:300})
    target.animate([{opacity:.4},{opacity:1}],{duration:400})
   }
-  target?.focus({preventScroll:true})
+  const trigger=small?$('.mobileList [data-open="'+active+'"]'):target
+  if(!panel.hidden)(trigger||$('.openGuide')).focus({preventScroll:true})
   tip.hidden=true;panel.hidden=true;panel.classList.remove('expanded');active=-1;selected=-1;emphasize(-1);paint()}
  function popup(content){
   linesCleanup()
   tip.hidden=true;panel.hidden=false
   panel.classList.toggle('expanded',active>=0)
-  v.inert=active>=0
+  v.inert=active>=0||list.classList.contains('full')
   $('.dock').inert=active>=0
   $('.mobileList').inert=active>=0
   panel.innerHTML='<button class="close" title="关闭">×</button>'+content
   panel.querySelector('.close').onclick=close
   panel.scrollTop=0;emphasize(active);paint()
+  if(active<0)panel.querySelector('.close').focus({preventScroll:true})
  }
  function guide(){
   active=-1;selected=-1
@@ -280,8 +301,8 @@ function graph(n){
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
    const bubble=panel.querySelector('h2'),b=bubble.getBoundingClientRect()
    const dx=origin.left+origin.width/2-b.left-b.width/2,dy=origin.top+origin.height/2-b.top-b.height/2
-   if(entering)bubble.animate([{transform:`translate(${dx}px,${dy}px) scale(${Math.max(.15,origin.width/b.width)})`},{transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.75,.2,1)'})
-   panel.querySelector('.branchBody').animate([{opacity:0,transform:'translateX(-22px)'},{opacity:1,transform:'none'}],{duration:240,delay:entering?110:0,fill:'backwards'})
+   if(entering&&!small)bubble.animate([{transform:`translate(${dx}px,${dy}px) scale(${Math.max(.15,origin.width/b.width)})`},{transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.75,.2,1)'})
+   panel.querySelector('.branchBody').animate([{opacity:0,transform:small?'translateY(6px)':'translateX(-22px)'},{opacity:1,transform:'none'}],{duration:240,delay:entering&&!small?110:0,fill:'backwards'})
   }
   if(recall){
    const points=[...panel.querySelectorAll('.point')]
@@ -312,10 +333,10 @@ function graph(n){
  v.onclick=e=>{if(!dragged)activate(e)}
  v.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();activate(e)}}
  function keys(e){
-  if(document.querySelector('dialog[open]'))return
+  if(document.querySelector('dialog[open],header.searching'))return
   if(e.target.tagName=='INPUT')return
   if(e.metaKey||e.ctrlKey)return
-  if(e.key=='Escape'){e.stopImmediatePropagation();if(!catalog.hidden)menu(false);else if(!panel.hidden)close();else reset()}
+  if(e.key=='Escape'){e.stopImmediatePropagation();if(!catalog.hidden)menu(false);else if(!panel.hidden)close();else if(list.classList.contains('full'))expandList(false);else reset()}
   if(e.code==='Space'&&recall&&active>=0&&e.target===document.body){
    e.preventDefault()
    const point=panel.querySelector('.point:not([open])')
@@ -335,7 +356,8 @@ function graph(n){
  }
  document.addEventListener('keydown',keys,true)
  render()
- if(n>=0)openNode(n,lastMap?.c===c&&lastMap.active===n?lastMap.selected:-1)
+ if(n===-2)guide()
+ else if(n>=0)openNode(n,lastMap?.c===c&&lastMap.active===n?lastMap.selected:-1)
  const observer=new ResizeObserver(()=>{if(v.clientWidth!=W||v.clientHeight!=H)render()})
  observer.observe(v)
  releaseMap=()=>{linesCleanup();observer.disconnect();document.removeEventListener('keydown',keys,true);cancelAnimationFrame(drawTask);lastMap={c,active,selected};releaseMap=()=>{}}

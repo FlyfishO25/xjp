@@ -25,11 +25,12 @@ function mountReading(){
  }
  const bar=$('.page>.row')
  bar.classList.add('readBar')
- bar.insertAdjacentHTML('beforeend','<button id="inkToggle">教材重点</button><button id="allNotes"></button>')
+ bar.insertAdjacentHTML('beforeend','<button id="inkToggle" aria-label="教材重点"><span>教材</span>重点</button><button id="allNotes"></button>')
  root.insertAdjacentHTML('beforebegin',`<div class="keyline"><span class="qKey">课后题</span><span class="gKey">图谱与导学</span><span>选中文字可划线、写批注</span></div>`)
  const tray=document.createElement('div'),dialog=document.createElement('dialog')
  tray.className='penTray';tray.hidden=true
  dialog.className='noteDialog'
+ dialog.setAttribute('aria-labelledby','noteTitle')
  document.body.append(tray,dialog)
  let lastColor=localStorage.xjpColor||'mint'
  const tint=(color,active=false)=>`<button aria-label="${['薄荷绿','珊瑚粉','雾蓝','金黄'][noteColors.indexOf(color)]}划线" aria-pressed="${active}" data-tint="${color}" class="dab ${color}"></button>`
@@ -37,7 +38,7 @@ function mountReading(){
  const signal=new AbortController()
  let reciting=false
  const options=JSON.parse(localStorage.xjpMask||'{"exam":true,"graph":true,"mine":true}')
- bar.insertAdjacentHTML('beforeend','<button id="maskSwitch" aria-pressed="false">背诵模式</button><div class="maskOptions" hidden><label><input type="checkbox" data-kind="exam">课后题</label><label><input type="checkbox" data-kind="graph">图谱与导学</label><label><input type="checkbox" data-kind="mine">我的划线</label><button id="coverAgain">重新遮住</button><button id="showAll">全部揭晓</button><small id="coverCount"></small></div>')
+ bar.insertAdjacentHTML('beforeend','<button id="maskSwitch" aria-label="背诵模式" aria-pressed="false">背诵<span>模式</span></button><div class="maskOptions" hidden><label><input type="checkbox" data-kind="exam">课后题</label><label><input type="checkbox" data-kind="graph">图谱与导学</label><label><input type="checkbox" data-kind="mine">我的划线</label><button id="coverAgain">重新遮住</button><button id="showAll">全部揭晓</button><small id="coverCount"></small></div>')
  const filters=[...bar.querySelectorAll('[data-kind]')]
  const maskKeys=m=>[...(m.dataset.notes||'').split(',').filter(x=>options.mine&&x),...(m.dataset.auto!=null&&options[m.dataset.question!=null?'exam':'graph']?['@'+m.dataset.auto]:[])]
  function conceal(m,on){
@@ -93,7 +94,7 @@ function mountReading(){
  function closeTray(){tray.hidden=true;clearTimeout(timer)}
  function paint(){
   const entries=notes()
-  $('#allNotes').textContent='我的笔记 · '+entries.length
+  $('#allNotes').innerHTML='<span>我的</span>笔记 '+entries.length
   $('#inkToggle').setAttribute('aria-pressed',shown||reciting)
   $('.keyline').classList.toggle('disabled',!shown&&!reciting)
   root.querySelectorAll('mark.stripe').forEach(mark=>mark.replaceWith(...mark.childNodes))
@@ -230,7 +231,7 @@ function mountReading(){
  }
  function show(html,title){
   closeTray()
-  dialog.innerHTML='<div class="noteHead"><strong>'+title+'</strong><button aria-label="关闭">×</button></div>'+html
+  dialog.innerHTML='<div class="noteHead"><strong id="noteTitle">'+title+'</strong><button aria-label="关闭">×</button></div>'+html
   dialog.querySelector('.noteHead button').onclick=()=>dialog.close()
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
@@ -341,13 +342,14 @@ function mountReading(){
   current={ch,start,end,quote,color:lastColor,note:''}
   const rect=getSelection().getRangeAt(0).getBoundingClientRect()
   const top=bar.getBoundingClientRect().bottom
-  if(rect.bottom<top||rect.top>innerHeight)return
+  const bottom=article.getBoundingClientRect().bottom
+  if(rect.bottom<top||rect.top>bottom)return
   $('#cutNote').hidden=!notes().some(n=>overlaps(n,range))
   tray.hidden=false
   tray.style.left=Math.max(8,Math.min(innerWidth-tray.offsetWidth-8,rect.left+(rect.width-tray.offsetWidth)/2))+'px'
   const gap=matchMedia('(pointer:coarse)').matches?30:8
   const y=rect.top>top+tray.offsetHeight+gap?rect.top-tray.offsetHeight-gap:rect.bottom+gap
-  tray.style.top=Math.max(top,Math.min(innerHeight-tray.offsetHeight-6,y))+'px'
+  tray.style.top=Math.max(top,Math.min(bottom-tray.offsetHeight-6,y))+'px'
  }
  function repositionTray(){
   closeTray()

@@ -85,7 +85,7 @@ function studyRoom(request=-1){
    scope=+el.dataset.ch
    if(scope>=0){c=scope;localStorage.chapter=c}
    keyword='';filter=source='all'
-   $('aside').classList.remove('open')
+   if($('aside.open'))setMenu(false)
    list()
   }
  }
@@ -95,7 +95,7 @@ function studyRoom(request=-1){
   return toggle+'<ol>'+x.points.map((s,k)=>{
     const lead=canFold?x.outline[k]:''
     const body=lead?'<strong>'+escapeNote(lead)+'</strong><span class="explanation">'+escapeNote(s.slice(lead.length))+'</span>':escapeNote(s)
-    return `<li>${body} <button class="toText" data-action="text" data-pos="${k}" title="定位原文">↗</button></li>`
+    return `<li>${body} <button class="toText" data-action="text" data-pos="${k}" aria-label="定位原文" title="定位原文">↗</button></li>`
    }).join('')+'</ol>'+
     (x.note?'<blockquote>批注　'+escapeNote(x.note)+'</blockquote>':'')
  }
@@ -104,18 +104,18 @@ function studyRoom(request=-1){
  }
  function stats(){
   const xs=part(),n=xs.filter(done).length
-  $('#studyProgress').innerHTML=`<span>已背 ${n} / ${xs.length}</span><progress max="${xs.length||1}" value="${n}"></progress><span>到期 ${xs.filter(x=>stat(x).due&&due(x)).length}　新卡 ${xs.filter(x=>!stat(x).due).length}</span>`
+  $('#studyProgress').innerHTML=`<span>已背 ${n} / ${xs.length}</span><progress aria-label="已背进度" max="${xs.length||1}" value="${n}"></progress><span>到期 ${xs.filter(x=>stat(x).due&&due(x)).length}　新卡 ${xs.filter(x=>!stat(x).due).length}</span>`
  }
  function list(){
   view='list';undo=null
   rail();page.scrollTop=0
-  root.innerHTML=`<div class="sTop"><small>复习室　/　知识点清单</small><a href="./习概论复习.apkg" download>下载全书 Anki 卡包 ↓</a></div>
+  root.innerHTML=`<div class="sTop"><small>复习室　/　知识点清单</small><a href="./习概论复习.apkg" download>下载 Anki 卡包 ↓</a></div>
    <h1>${scope<0?'全书复习':names[scope]}</h1><div id="studyProgress"></div>
    <div class="sControls">
    <select id="source" aria-label="重点来源"><option value="all">全部来源</option><option value="exam">课后题</option><option value="graph">图谱与导学</option><option value="mine">我的划线</option></select>
    <select id="filter" aria-label="进度"><option value="all">全部进度</option><option value="unchecked">未勾选</option><option value="due">到期与新卡</option></select>
    <input type="search" id="studySearch" aria-label="筛选知识点" placeholder="筛选知识点或原句"></div>
-   <div class="sActions"><button id="startStudy" class="redBtn">开始抽认</button><button id="ankiOut">导出所选至 Anki</button><small id="matches"></small></div>
+   <div class="sActions"><button id="startStudy" class="redBtn">开始抽认</button><button id="ankiOut">导出至 Anki</button><small id="matches"></small></div>
    <div id="topics"></div>
    <p class="muted">勾选记录背诵进度，翻卡评分决定下次复习时间。全书卡包只含教材。导出所选会包含当前筛选范围内的个人划线及批注。</p>`
   $('#source').value=source;$('#filter').value=filter;$('#studySearch').value=keyword
@@ -135,7 +135,7 @@ function studyRoom(request=-1){
    const title=scope<0&&last!==x.ch?'<h3>'+names[x.ch]+'</h3>':''
    last=x.ch
    return title+`<section data-topic="${x.id}">
-    ${checkBox(x)}<details><summary><span class="sMeta ${x.kind}">${labels[x.kind]}　·　${escapeNote(x.topic)}</span><span>${escapeNote(x.front)}</span></summary>${detail(x)}</details>
+    <label class="checkTarget">${checkBox(x)}</label><details><summary><span class="sMeta ${x.kind}">${labels[x.kind]}　·　${escapeNote(x.topic)}</span><span>${escapeNote(x.front)}</span></summary>${detail(x)}</details>
     <button data-action="single" title="单独背这张卡">抽认</button></section>`
   }).join('')||'<p class="empty">当前没有匹配的重点。可以调整筛选，或在教材里添加划线。</p>'
  }
@@ -157,9 +157,9 @@ function studyRoom(request=-1){
   root.insertAdjacentHTML('beforeend',`<div class="flip" data-topic="${x.id}">
    <small>${names[x.ch]}　/　${escapeNote(x.topic)}</small>
    <h2>${escapeNote(x.front)}</h2>
-   ${turned?'<div class="sAnswer">'+detail(x)+'</div><label>'+checkBox(x)+' 已背诵</label>':'<button class="redBtn" data-action="flip">显示答案　空格</button>'}
+   ${turned?'<div class="sAnswer">'+detail(x)+'</div><label>'+checkBox(x)+' 已背诵</label>':'<button class="redBtn" data-action="flip">显示答案 <kbd>空格</kbd></button>'}
    </div>
-   ${turned?'<div class="grades">'+delays(x).map((d,k)=>`<button data-grade="${k}">${k+1}　${['重来','困难','良好','简单'][k]}<small>${k?d+' 天':'10 分钟'}</small></button>`).join('')+'</div>':''}
+   ${turned?'<div class="grades">'+delays(x).map((d,k)=>`<button data-grade="${k}"><kbd>${k+1}</kbd> ${['重来','困难','良好','简单'][k]}<small>${k?d+' 天':'10 分钟'}</small></button>`).join('')+'</div>':''}
    <div class="sBottom"><button data-action="prev" ${!current?'disabled':''}>上一张</button><button data-action="text" data-topic="${x.id}">定位原文 ↗</button><button data-action="skip">跳过 →</button></div>`)
  }
  function grade(k){
@@ -212,7 +212,7 @@ function studyRoom(request=-1){
   }
  }
  function key(e){
-  if(document.querySelector('dialog[open]'))return
+  if(document.querySelector('dialog[open],aside.open,header.searching'))return
   if(view!=='card'||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea,select'))return
   if(e.key==='Escape'){e.preventDefault();list()}
   if(e.code==='Space'&&!e.target.closest('button')&&!turned&&queue[current]){e.preventDefault();turned=true;card()}

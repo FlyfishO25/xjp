@@ -24,18 +24,28 @@
 .branchBody .point>div{font-size:var(--branch-font,20px);line-height:1.85;white-space:pre-wrap;padding-bottom:8px}
 .branchBody .point button{font-size:14px}
 .branchBody .point summary{font-size:14px}
-@media(max-width:780px){
+@media(max-width:780px), (max-height:540px){
  .mindBranch{display:block;padding-top:10px}
  .branchRoot{position:static;margin-bottom:14px}
  #popup .branchRoot h2{width:auto;aspect-ratio:auto;padding:14px;border-radius:14px;margin:10px 0;box-shadow:none}
- .expanded .branchHead{font-size:13px;gap:7px}.branchHead small{display:none}
+ .expanded .branchHead{font-size:13px;gap:7px;padding-block:7px}
+ #popup.expanded .close{top:7px;margin-top:7px}
+ #popup .branchRoot h2{font-size:20px}
+ .branchRoot .siblings button{font-size:14px}
+ .branchBody .point>div{font-size:calc(var(--branch-font,20px)*.9)}
+ .branchHead span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.branchHead small{display:none}
  .branchHead button{padding:7px}.branchBody .point{padding:10px 15px}
 }
 .readBar{position:sticky;top:-24px;padding:12px 0;background:#fffefaed;backdrop-filter:blur(14px);z-index:2;gap:4px;border-bottom:1px solid var(--line)}
-.readBar button{font-size:14px;padding:8px 10px}
+.readBar button,.readLinks button{font-size:14px;padding:7px 10px}
+.readLinks{display:flex;gap:4px;float:right;color:var(--red)}
+.readLinks button{padding-inline:7px}
+.readBar button:first-of-type,.readBar button:nth-of-type(2){background:var(--field);font-weight:550}
+.readBar #inkToggle{margin-left:auto}
+.readBar button{border-radius:11px}
 #inkToggle[aria-pressed=true]{background:#ffefaf;color:#714811}
 #allNotes{color:#296853;background:#e4f2e9}
-.keyline{display:flex;align-items:center;gap:16px;font-size:13px;margin:14px 0 28px;color:#796e62;flex-wrap:wrap}
+.keyline{display:flex;align-items:center;gap:16px;font-size:13px;margin:0 0 20px;min-height:44px;color:#796e62;flex-wrap:wrap}
 .qKey,.gKey{padding:0 2px;box-shadow:inset 0 -.52em #ffe37d}
 .gKey{box-shadow:inset 0 -.52em #c3ddfc}
 .keyline.disabled span:not(:last-child){opacity:.35}
@@ -46,7 +56,7 @@
 .reader .stripe.annotated{border-bottom:2px dotted #7c4a19}
 .reader .stripe[data-notes]{box-shadow:inset 0 -2px var(--hue)}
 .penTray{display:flex;align-items:center;gap:3px;position:fixed;z-index:20;background:#fff;border-radius:14px;padding:6px 9px;box-shadow:0 8px 36px #4c2e1933,0 0 0 1px #a788732e}
-.dab{padding:6px;display:inline-grid;place-items:center;width:39px;min-height:39px}
+.dab{padding:6px;display:inline-grid;place-items:center;width:44px;min-height:44px}
 .dab:before{content:'';width:23px;height:23px;border-radius:50%;background:var(--hue);border:1px solid #0001}
 .dab:hover:before,.dab[aria-pressed=true]:before{outline:1px solid #725738;outline-offset:3px}
 #writeNote{border-left:1px solid var(--line);border-radius:0;font-size:14px}
@@ -62,10 +72,38 @@
 .noteDialog section{padding:16px 0;border-top:1px solid var(--line);margin-top:12px}
 .noteDialog textarea{color:var(--ink);display:block;resize:vertical}
 .noteDialog small{display:block;margin:8px 0}
-@media(max-width:850px){
- .readBar{top:-17px}.readBar small{display:none}.readBar button{padding:6px;font-size:13px}
+@media(max-width:850px), (max-width:1024px) and (max-height:540px){
+ .page:has(.readBar){margin-top:0}
+ .readBar{top:0;padding:6px 0;gap:5px}
+ .readBar>small{display:none}
+ .readBar button{padding:6px 9px}
+ .reader h1{clear:both}
+ .readLinks{margin-top:4px}
+ .readLinks button{font-size:.85rem}
+ .noteDialog{padding:0 16px 18px;max-height:90dvh;border-radius:20px}
+ .noteDialog blockquote{padding:12px 14px}
+ .noteHead{padding-block:8px}
+ .noteHead button{padding:0;width:44px;border-radius:50%;background:var(--field)}
  .reader :is(p,h2,h3,li){scroll-margin-top:126px}
- .keyline{gap:8px;font-size:12px}
+ .keyline{gap:5px 8px;font-size:13px;padding:8px 0;line-height:1.55}
+}
+@media(max-width:600px){
+ .readBar>button span{display:none}
+ .readBar>button{flex:1 0 auto}
+ .readBar>button:nth-child(-n+3){flex:0 0 44px}
+ .readBar button{padding-inline:6px;font-size:.9rem}
+ .readLinks{float:none;margin:0 0 -6px;gap:12px}
+ .readLinks button{padding-inline:0}
+ .reader :is(p,h2,h3,li){scroll-margin-top:74px}
+ .keyline{margin-bottom:10px}
+}
+@media(max-width:365px){
+ .readBar{gap:3px}
+ .readBar>button:nth-child(-n+3){flex-basis:40px}
+ .readBar button{padding-inline:3px;font-size:.86rem}
+}
+@media(max-height:500px){
+ .readBar:has(.maskOptions:not([hidden])){position:static}
 }
 .mindBranch{position:relative}
 .twig{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#d57653;stroke-width:1.45;stroke-dasharray:3 4}
@@ -73,7 +111,7 @@
 #popup .branchRoot h2.long{font-size:clamp(17px,1.48vw,21px);padding:1.45em}
 #popup.expanded .branchHead{background:#fffaf3;z-index:4}
 #popup.expanded .close{z-index:5}
-@media(max-width:780px){.twig{display:none}#popup .branchRoot h2.long{padding:12px}}
+@media(max-width:780px), (max-height:540px){.twig{display:none}#popup .branchRoot h2.long{padding:12px}}
 @media(prefers-reduced-motion:no-preference){.twig{animation:inkIn .28s .24s backwards}@keyframes inkIn{from{opacity:0}}}
 
 #cutNote,#trimQuote{color:var(--red);font-size:14px;padding:6px 9px}
@@ -82,10 +120,17 @@
 .cutRow small{margin-right:auto}
 #trimQuote:enabled{background:#faeae4}
 .penTray{max-width:calc(100vw - 16px);white-space:nowrap}
-@media(max-width:390px){
- .penTray{padding:5px;gap:1px}
- .penTray .dab{width:34px;padding:4px}
+@media(max-width:410px){
+ .penTray{padding:5px;gap:1px;flex-wrap:wrap;justify-content:center}
+ .penTray .dab{width:40px;padding:4px}
  .penTray #writeNote,.penTray #cutNote{padding-inline:6px;font-size:13px}
 }
-.undoCut{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:15;background:var(--primary,var(--red));color:white;white-space:nowrap;box-shadow:0 3px 14px #0002}
+.undoCut{position:fixed;bottom:calc(16px + var(--nav));left:50%;translate:-50% 0;z-index:15;background:var(--primary,var(--red));color:white;white-space:nowrap;box-shadow:0 3px 14px #0002}
 .undoCut:hover{background:#953728;color:white}
+@media(max-width:850px),(max-height:640px){
+ .noteDialog #editQuote{max-height:20dvh;margin-bottom:12px}
+ .noteDialog:has(#commit) textarea{height:clamp(96px,20dvh,160px);margin:8px 0 3px}
+ .noteDialog .row:has(#commit){position:sticky;bottom:-18px;background:var(--raised);padding:10px 0;gap:6px}
+ .noteDialog #commit{margin-top:0;min-width:68px}
+ #erase{color:var(--red);padding-inline:6px;font-size:.9rem}
+}
